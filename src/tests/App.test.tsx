@@ -1,29 +1,30 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from '../App';
 
-describe('App shell', () => {
-  it('renders Wellness Bazaar branding, tagline, and accessible landmarks', () => {
+describe('App shell and navigation', () => {
+  it('renders Wellness Bazaar landmarks, skip link, and primary navigation', () => {
     render(<App />);
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Wellness Bazaar' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Curate a healthier workforce. Build a wellness programme that fits.',
-      ),
-    ).toBeInTheDocument();
-
     expect(screen.getByRole('banner')).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute(
       'href',
       '#main-content',
     );
+
+    const primaryNav = screen.getByRole('navigation', { name: 'Primary' });
+    expect(
+      within(primaryNav).getByRole('link', { name: 'How It Works' }),
+    ).toHaveAttribute('href', '#how-it-works');
+    expect(
+      within(primaryNav).getByRole('link', { name: 'Why Wellness Bazaar' }),
+    ).toHaveAttribute('href', '#why-wellness-bazaar');
+    expect(
+      within(primaryNav).getByRole('button', { name: 'Start Curating' }),
+    ).toBeInTheDocument();
   });
 
   it('toggles mobile navigation cleanly via button click and Escape key', async () => {
@@ -37,8 +38,10 @@ describe('App shell', () => {
 
     await user.click(toggleButton);
     expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
+    const mobileNav = screen.getByRole('navigation', { name: 'Mobile primary' });
+    expect(mobileNav).toBeInTheDocument();
     expect(
-      screen.getByRole('navigation', { name: 'Mobile primary' }),
+      within(mobileNav).getByRole('link', { name: 'How It Works' }),
     ).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
@@ -47,5 +50,20 @@ describe('App shell', () => {
     expect(
       screen.queryByRole('navigation', { name: 'Mobile primary' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('opens the Phase 1 curator notice when Start Curating is clicked in mobile navigation', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    const mobileNav = screen.getByRole('navigation', { name: 'Mobile primary' });
+
+    await user.click(within(mobileNav).getByRole('button', { name: 'Start Curating' }));
+
+    expect(
+      screen.queryByRole('navigation', { name: 'Mobile primary' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 });

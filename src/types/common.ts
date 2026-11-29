@@ -8,18 +8,23 @@ export interface NavItem {
   readonly href: string;
 }
 
-export interface FoundationPillar {
-  readonly id: string;
+export type JourneyIconKey =
+  'converse' | 'assess' | 'analyse' | 'curate' | 'compare' | 'customise' | 'quote';
+
+export interface JourneyStep {
+  readonly step: number;
+  readonly id: JourneyIconKey;
   readonly title: string;
   readonly description: string;
-  readonly statusLabel: string;
 }
 
-export interface PlannedStage {
-  readonly step: number;
-  readonly id: string;
+export type ValueIconKey =
+  'workforce' | 'flexibility' | 'budget' | 'comparison' | 'insights' | 'accessible';
+
+export interface ValuePropositionItem {
+  readonly id: ValueIconKey;
   readonly title: string;
-  readonly summary: string;
+  readonly description: string;
 }
 
 export interface FileMetadataLike {
