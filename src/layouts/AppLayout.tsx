@@ -6,17 +6,23 @@ import { BRAND_INFO } from '../data/navigation';
 import { isSafeNavigationHref } from '../domain/inputValidation';
 import type { NavItem } from '../types/common';
 
+export type AppView = 'welcome' | 'curator';
+
 interface AppLayoutProps {
   readonly appName: string;
+  readonly activeView: AppView;
   readonly navItems: readonly NavItem[];
   readonly onStartCurating: () => void;
+  readonly onNavigateWelcome: (sectionId?: string) => void;
   readonly children: ReactNode;
 }
 
 export function AppLayout({
   appName,
+  activeView,
   navItems,
   onStartCurating,
+  onNavigateWelcome,
   children,
 }: AppLayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -42,9 +48,28 @@ export function AppLayout({
     };
   }, [mobileMenuOpen]);
 
-  const handleMobileStartCurating = () => {
+  const handleNavItemClick = (href: string) => {
     setMobileMenuOpen(false);
-    onStartCurating();
+    if (activeView === 'curator') {
+      const sectionId = href.startsWith('#') ? href.slice(1) : undefined;
+      onNavigateWelcome(sectionId);
+    }
+  };
+
+  const handleBrandClick = () => {
+    setMobileMenuOpen(false);
+    if (activeView === 'curator') {
+      onNavigateWelcome('hero');
+    }
+  };
+
+  const handleMobilePrimaryAction = () => {
+    setMobileMenuOpen(false);
+    if (activeView === 'curator') {
+      onNavigateWelcome();
+    } else {
+      onStartCurating();
+    }
   };
 
   return (
@@ -55,6 +80,12 @@ export function AppLayout({
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <a
             href="#hero"
+            onClick={(event) => {
+              if (activeView === 'curator') {
+                event.preventDefault();
+                handleBrandClick();
+              }
+            }}
             className="inline-flex items-center gap-3 rounded-lg text-slate-900 no-underline"
           >
             <BrandMark />
@@ -73,18 +104,36 @@ export function AppLayout({
               <a
                 key={item.id}
                 href={item.href}
+                onClick={(event) => {
+                  if (activeView === 'curator') {
+                    event.preventDefault();
+                  }
+                  handleNavItemClick(item.href);
+                }}
                 className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-950"
               >
                 {item.label}
               </a>
             ))}
-            <button
-              type="button"
-              onClick={onStartCurating}
-              className="ml-2 inline-flex items-center rounded-xl bg-emerald-800 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-900"
-            >
-              Start Curating
-            </button>
+            {activeView === 'welcome' ? (
+              <button
+                type="button"
+                onClick={onStartCurating}
+                className="ml-2 inline-flex items-center rounded-xl bg-emerald-800 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-900"
+              >
+                Start Curating
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  onNavigateWelcome();
+                }}
+                className="ml-2 inline-flex items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-2xs transition-colors hover:bg-slate-50"
+              >
+                Welcome Overview
+              </button>
+            )}
           </nav>
 
           <button
@@ -123,8 +172,11 @@ export function AppLayout({
                 <li key={item.id}>
                   <a
                     href={item.href}
-                    onClick={() => {
-                      setMobileMenuOpen(false);
+                    onClick={(event) => {
+                      if (activeView === 'curator') {
+                        event.preventDefault();
+                      }
+                      handleNavItemClick(item.href);
                     }}
                     className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-emerald-50 hover:text-emerald-950"
                   >
@@ -135,10 +187,10 @@ export function AppLayout({
               <li className="pt-2">
                 <button
                   type="button"
-                  onClick={handleMobileStartCurating}
+                  onClick={handleMobilePrimaryAction}
                   className="w-full rounded-xl bg-emerald-800 px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-emerald-900"
                 >
-                  Start Curating
+                  {activeView === 'curator' ? 'Welcome Overview' : 'Start Curating'}
                 </button>
               </li>
             </ul>
@@ -161,7 +213,7 @@ export function AppLayout({
           </div>
           <p className="text-xs text-slate-600 sm:text-right">
             Designed for HR leaders &amp; corporate benefits teams &middot; Accessible via
-            keyboard, mouse, touch and future voice workflows.
+            keyboard, mouse, touch and browser voice controls.
           </p>
         </div>
       </footer>

@@ -35,6 +35,72 @@ export function ArrowRightIcon({ className }: IconProps) {
   );
 }
 
+export function ArrowLeftIcon({ className }: IconProps) {
+  return (
+    <SvgFrame className={className}>
+      <path d="M19 12H5" />
+      <path d="m11 6-6 6 6 6" />
+    </SvgFrame>
+  );
+}
+
+export function MicrophoneIcon({ className }: IconProps) {
+  return (
+    <SvgFrame className={className}>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11a6.5 6.5 0 0 0 13 0" />
+      <path d="M12 17.5V21" />
+      <path d="M8.5 21h7" />
+    </SvgFrame>
+  );
+}
+
+export function StopSquareIcon({ className }: IconProps) {
+  return (
+    <SvgFrame className={className}>
+      <rect x="6" y="6" width="12" height="12" rx="2" />
+    </SvgFrame>
+  );
+}
+
+export function SendIcon({ className }: IconProps) {
+  return (
+    <SvgFrame className={className}>
+      <path d="m21 3-9 18-2.8-7.2L2 11l19-8Z" />
+      <path d="m21 3-11.8 10.8" />
+    </SvgFrame>
+  );
+}
+
+export function VolumeOnIcon({ className }: IconProps) {
+  return (
+    <SvgFrame className={className}>
+      <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M18.5 6a8.5 8.5 0 0 1 0 12" />
+    </SvgFrame>
+  );
+}
+
+export function VolumeOffIcon({ className }: IconProps) {
+  return (
+    <SvgFrame className={className}>
+      <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+      <path d="m21 9-6 6" />
+      <path d="m15 9 6 6" />
+    </SvgFrame>
+  );
+}
+
+export function ResetIcon({ className }: IconProps) {
+  return (
+    <SvgFrame className={className}>
+      <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5" />
+      <path d="M4 4v4.5h4.5" />
+    </SvgFrame>
+  );
+}
+
 export function CloseIcon({ className }: IconProps) {
   return (
     <SvgFrame className={className}>

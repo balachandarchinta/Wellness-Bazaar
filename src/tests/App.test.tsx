@@ -52,7 +52,7 @@ describe('App shell and navigation', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('opens the Phase 1 curator notice when Start Curating is clicked in mobile navigation', async () => {
+  it('enters the curator workspace from mobile navigation and returns to welcome view', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -64,6 +64,16 @@ describe('App shell and navigation', () => {
     expect(
       screen.queryByRole('navigation', { name: 'Mobile primary' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Wellness Bazaar Curator' }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Back to Welcome' }));
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Wellness programmes that fit your workforce.',
+      }),
+    ).toBeInTheDocument();
   });
 });

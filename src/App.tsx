@@ -1,47 +1,64 @@
-import { useRef, useState } from 'react';
-import { CuratorNoticeDialog } from './components/CuratorNoticeDialog';
+import { useEffect, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { getAppConfig } from './config/env';
 import { PRIMARY_NAV_ITEMS } from './data/navigation';
-import { AppLayout } from './layouts/AppLayout';
+import { AppLayout, type AppView } from './layouts/AppLayout';
+import { CuratorPage } from './pages/CuratorPage';
 import { HomePage } from './pages/HomePage';
 
 export function App() {
   const config = getAppConfig();
-  const [curatorNoticeOpen, setCuratorNoticeOpen] = useState(false);
-  const lastFocusedElementRef = useRef<HTMLElement | null>(null);
+  const [activeView, setActiveView] = useState<AppView>('welcome');
+  const [pendingSectionId, setPendingSectionId] = useState<string | null>(null);
 
-  const handleOpenCuratorNotice = () => {
-    lastFocusedElementRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setCuratorNoticeOpen(true);
+  useEffect(() => {
+    if (activeView !== 'welcome' || !pendingSectionId) {
+      return;
+    }
+
+    const section = document.getElementById(pendingSectionId);
+    if (section && typeof section.scrollIntoView === 'function') {
+      section.scrollIntoView();
+    }
+    setPendingSectionId(null);
+  }, [activeView, pendingSectionId]);
+
+  const handleStartCurating = () => {
+    setActiveView('curator');
+    window.scrollTo({ top: 0 });
+    document.getElementById('main-content')?.focus();
   };
 
-  const handleCloseCuratorNotice = () => {
-    setCuratorNoticeOpen(false);
-    const previousElement = lastFocusedElementRef.current;
-    if (previousElement && document.contains(previousElement)) {
-      previousElement.focus();
+  const handleNavigateWelcome = (sectionId?: string) => {
+    setActiveView('welcome');
+    if (sectionId) {
+      setPendingSectionId(sectionId);
     } else {
-      document.getElementById('main-content')?.focus();
+      window.scrollTo({ top: 0 });
     }
-    lastFocusedElementRef.current = null;
+    document.getElementById('main-content')?.focus();
   };
 
   return (
     <ErrorBoundary>
       <AppLayout
         appName={config.appName}
+        activeView={activeView}
         navItems={PRIMARY_NAV_ITEMS}
-        onStartCurating={handleOpenCuratorNotice}
+        onStartCurating={handleStartCurating}
+        onNavigateWelcome={handleNavigateWelcome}
       >
-        <HomePage appName={config.appName} onStartCurating={handleOpenCuratorNotice} />
+        {activeView === 'curator' ? (
+          <CuratorPage
+            appName={config.appName}
+            onBackToWelcome={() => {
+              handleNavigateWelcome();
+            }}
+          />
+        ) : (
+          <HomePage appName={config.appName} onStartCurating={handleStartCurating} />
+        )}
       </AppLayout>
-
-      <CuratorNoticeDialog
-        isOpen={curatorNoticeOpen}
-        onClose={handleCloseCuratorNotice}
-      />
     </ErrorBoundary>
   );
 }
