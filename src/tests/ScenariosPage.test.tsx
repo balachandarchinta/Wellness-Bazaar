@@ -43,7 +43,9 @@ describe('Phase 5 Scenario Exploration workspace and Phase 3–4 preservation', 
       screen.getByRole('heading', { level: 1, name: 'Scenario Exploration' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Synthetic Data')).toBeInTheDocument();
-    expect(screen.getByText('Coming in Phase 6')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Explore Wellness Catalogue' }),
+    ).toBeInTheDocument();
 
     // Scenario A default sample dataset output (400 * 3000 = ₹12,00,000 / year)
     expect(screen.getAllByText('₹12,00,000 / year').length).toBeGreaterThanOrEqual(1);

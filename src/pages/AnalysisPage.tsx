@@ -16,6 +16,7 @@ interface AnalysisPageProps {
   readonly onConfirmProfile: () => void;
   readonly onReopenAnalysis: () => void;
   readonly onExploreScenarios?: () => void;
+  readonly onExploreCatalogue?: () => void;
   readonly onBackToAssessment: () => void;
   readonly onEditAssessment: () => void;
 }
@@ -27,6 +28,7 @@ export function AnalysisPage({
   onConfirmProfile,
   onReopenAnalysis,
   onExploreScenarios,
+  onExploreCatalogue,
   onBackToAssessment,
   onEditAssessment,
 }: AnalysisPageProps) {
@@ -96,6 +98,7 @@ export function AnalysisPage({
         <AnalysisConfirmedView
           profile={profile}
           onExploreScenarios={onExploreScenarios}
+          onExploreCatalogue={onExploreCatalogue}
           onReturnToAnalysis={onReopenAnalysis}
           onEditAssessment={onEditAssessment}
         />

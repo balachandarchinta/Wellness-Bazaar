@@ -126,6 +126,7 @@ export function NeedsProfileConfirmCard({
 interface AnalysisConfirmedViewProps {
   readonly profile: WellnessNeedsProfile;
   readonly onExploreScenarios?: () => void;
+  readonly onExploreCatalogue?: () => void;
   readonly onReturnToAnalysis: () => void;
   readonly onEditAssessment: () => void;
 }
@@ -133,6 +134,7 @@ interface AnalysisConfirmedViewProps {
 export function AnalysisConfirmedView({
   profile,
   onExploreScenarios,
+  onExploreCatalogue,
   onReturnToAnalysis,
   onEditAssessment,
 }: AnalysisConfirmedViewProps) {
@@ -174,6 +176,17 @@ export function AnalysisConfirmedView({
                 className="inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-900"
               >
                 <span>Explore Scenarios</span>
+                <ArrowRightIcon className="h-4 w-4" />
+              </button>
+            )}
+
+            {onExploreCatalogue && (
+              <button
+                type="button"
+                onClick={onExploreCatalogue}
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-700/30 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-950 transition-colors hover:bg-emerald-100"
+              >
+                <span>Browse Wellness Catalogue</span>
                 <ArrowRightIcon className="h-4 w-4" />
               </button>
             )}

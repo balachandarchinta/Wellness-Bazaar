@@ -1,5 +1,5 @@
 import { Card } from '../components/Card';
-import { ArrowLeftIcon, CheckIcon } from '../components/Icons';
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from '../components/Icons';
 import { ScenarioDatasetPreview } from '../components/scenarios/ScenarioDatasetPreview';
 import { ScenarioInputForm } from '../components/scenarios/ScenarioInputForm';
 import { ScenarioOutputPanel } from '../components/scenarios/ScenarioOutputPanel';
@@ -15,6 +15,7 @@ interface ScenariosPageProps {
   readonly assessmentData: AssessmentData;
   readonly scenarios: UseScenariosResult;
   readonly onBackToAnalysis: () => void;
+  readonly onExploreCatalogue?: () => void;
 }
 
 const PHASE5_JOURNEY_STEPS = [
@@ -31,6 +32,7 @@ export function ScenariosPage({
   assessmentData,
   scenarios,
   onBackToAnalysis,
+  onExploreCatalogue,
 }: ScenariosPageProps) {
   const activeMetadata =
     SCENARIO_DEFINITIONS.find((item) => item.id === scenarios.activeScenarioId) ??
@@ -200,20 +202,32 @@ export function ScenariosPage({
         hasValidationErrors={hasScenarioErrors(activeErrors)}
       />
 
-      {/* Phase 6 Placeholder */}
-      <Card as="section" className="border-slate-200 bg-slate-50 p-6">
+      {/* Next Stage: Phase 6 Wellness Catalogue */}
+      <Card as="section" className="border-emerald-200 bg-emerald-50/40 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-slate-950">
-            Next Stage: Wellness Catalogue &amp; Programme Curation
+            Next Stage: Wellness Catalogue
           </h2>
-          <StatusBadge label="Coming in Phase 6" tone="slate" />
+          <StatusBadge label="Step 05 · Ready" tone="emerald" />
         </div>
         <p className="mt-2 text-sm leading-relaxed text-slate-700">
-          In the next phase, your Wellness Needs Profile and scenario boundaries will
-          connect to curated wellness catalogue offerings, package comparison, and
-          customisation. No vendor products, recommendations, commercial packages, or
-          quotations are generated in Phase 5.
+          Browse the structured Wellness Catalogue across all nine corporate wellness
+          categories, filter services by delivery mode and family applicability, and view
+          detailed coverage outlines. Your scenario inputs remain preserved in this
+          session.
         </p>
+        {onExploreCatalogue && (
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={onExploreCatalogue}
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-900"
+            >
+              <span>Explore Wellness Catalogue</span>
+              <ArrowRightIcon className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </Card>
     </div>
   );

@@ -128,6 +128,15 @@ export function DownloadIcon({ className }: IconProps) {
   );
 }
 
+export function SearchIcon({ className }: IconProps) {
+  return (
+    <SvgFrame className={className}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </SvgFrame>
+  );
+}
+
 export function CloseIcon({ className }: IconProps) {
   return (
     <SvgFrame className={className}>
