@@ -14,9 +14,14 @@ import { StatusBadge } from '../StatusBadge';
 interface ServiceDetailModalProps {
   readonly service: CatalogueService | null;
   readonly onClose: () => void;
+  readonly closeLabel?: string;
 }
 
-export function ServiceDetailModal({ service, onClose }: ServiceDetailModalProps) {
+export function ServiceDetailModal({
+  service,
+  onClose,
+  closeLabel = 'Back to Catalogue',
+}: ServiceDetailModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -310,7 +315,7 @@ export function ServiceDetailModal({ service, onClose }: ServiceDetailModalProps
             onClick={onClose}
             className="rounded-xl bg-emerald-800 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-900"
           >
-            Back to Catalogue
+            {closeLabel}
           </button>
         </div>
       </div>

@@ -61,7 +61,9 @@ describe('Phase 6 Wellness Catalogue workspace, details, and state preservation'
     // Confirmed Assessment & Needs Profile context displayed
     expect(screen.getByText('Meridian HealthTech')).toBeInTheDocument();
     expect(screen.getByText(/500 employees/i)).toBeInTheDocument();
-    expect(screen.getByText('Coming in Phase 7')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Explore Programme Templates' }),
+    ).toBeInTheDocument();
 
     // Initial full catalogue count rendered
     expect(screen.getByText(/Showing 22 of 22 services/i)).toBeInTheDocument();

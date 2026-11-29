@@ -4,9 +4,16 @@ import { StatusBadge } from '../StatusBadge';
 
 interface CatalogueContextBannerProps {
   readonly context: CatalogueContextSnapshot;
+  readonly note?: string;
 }
 
-export function CatalogueContextBanner({ context }: CatalogueContextBannerProps) {
+const DEFAULT_CONTEXT_NOTE =
+  'Your confirmed assessment and needs profile are displayed here for reference only. Phase 6 does not automatically score services, make clinical suitability claims, or alter your confirmed assessment or scenario inputs.';
+
+export function CatalogueContextBanner({
+  context,
+  note = DEFAULT_CONTEXT_NOTE,
+}: CatalogueContextBannerProps) {
   return (
     <Card
       as="section"
@@ -76,11 +83,7 @@ export function CatalogueContextBanner({ context }: CatalogueContextBannerProps)
         </div>
       )}
 
-      <p className="mt-3 text-xs leading-relaxed text-slate-600">
-        Your confirmed assessment and needs profile are displayed here for reference only.
-        Phase 6 does not automatically score services, make clinical suitability claims,
-        or alter your confirmed assessment or scenario inputs.
-      </p>
+      <p className="mt-3 text-xs leading-relaxed text-slate-600">{note}</p>
     </Card>
   );
 }

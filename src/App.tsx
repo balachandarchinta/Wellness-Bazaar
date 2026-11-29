@@ -7,6 +7,7 @@ import { useAnalysis } from './hooks/useAnalysis';
 import { useAssessment } from './hooks/useAssessment';
 import { useCatalogue } from './hooks/useCatalogue';
 import { useScenarios } from './hooks/useScenarios';
+import { useTemplates } from './hooks/useTemplates';
 import { AppLayout, type AppView } from './layouts/AppLayout';
 import { AnalysisPage } from './pages/AnalysisPage';
 import { AssessmentPage } from './pages/AssessmentPage';
@@ -14,6 +15,7 @@ import { CataloguePage } from './pages/CataloguePage';
 import { CuratorPage } from './pages/CuratorPage';
 import { HomePage } from './pages/HomePage';
 import { ScenariosPage } from './pages/ScenariosPage';
+import { TemplatesPage } from './pages/TemplatesPage';
 
 export function App() {
   const config = getAppConfig();
@@ -23,6 +25,7 @@ export function App() {
   const analysis = useAnalysis(assessment.data, assessment.isConfirmed);
   const scenarios = useScenarios();
   const catalogue = useCatalogue();
+  const templates = useTemplates();
 
   useEffect(() => {
     if (
@@ -30,7 +33,8 @@ export function App() {
       activeView === 'assessment' ||
       activeView === 'analysis' ||
       activeView === 'scenarios' ||
-      activeView === 'catalogue'
+      activeView === 'catalogue' ||
+      activeView === 'templates'
     ) {
       window.scrollTo({ top: 0, behavior: 'auto' });
       document.getElementById('main-content')?.focus({ preventScroll: true });
@@ -80,6 +84,14 @@ export function App() {
     setActiveView('catalogue');
   };
 
+  const handleOpenTemplates = () => {
+    if (!assessment.isConfirmed || !analysis.isProfileConfirmed || !analysis.profile) {
+      setActiveView(assessment.isConfirmed ? 'analysis' : 'assessment');
+      return;
+    }
+    setActiveView('templates');
+  };
+
   const handleEditAssessmentFromAnalysis = () => {
     assessment.reopenForEditing();
     setActiveView('assessment');
@@ -110,10 +122,23 @@ export function App() {
         onStartCurating={handleStartCurating}
         onNavigateWelcome={handleNavigateWelcome}
       >
-        {activeView === 'catalogue' &&
+        {activeView === 'templates' &&
         assessment.isConfirmed &&
         analysis.isProfileConfirmed &&
         analysis.profile ? (
+          <TemplatesPage
+            appName={config.appName}
+            assessmentData={assessment.data}
+            profile={analysis.profile}
+            templates={templates}
+            onBackToCatalogue={handleOpenCatalogue}
+            onBackToScenarios={handleOpenScenarios}
+            onBackToAnalysis={handleOpenAnalysis}
+          />
+        ) : activeView === 'catalogue' &&
+          assessment.isConfirmed &&
+          analysis.isProfileConfirmed &&
+          analysis.profile ? (
           <CataloguePage
             appName={config.appName}
             assessmentData={assessment.data}
@@ -121,6 +146,7 @@ export function App() {
             catalogue={catalogue}
             onBackToScenarios={handleOpenScenarios}
             onBackToAnalysis={handleOpenAnalysis}
+            onExploreTemplates={handleOpenTemplates}
           />
         ) : activeView === 'scenarios' &&
           assessment.isConfirmed &&

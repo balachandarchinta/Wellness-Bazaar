@@ -7,7 +7,13 @@ import { isSafeNavigationHref } from '../domain/inputValidation';
 import type { NavItem } from '../types/common';
 
 export type AppView =
-  'welcome' | 'curator' | 'assessment' | 'analysis' | 'scenarios' | 'catalogue';
+  | 'welcome'
+  | 'curator'
+  | 'assessment'
+  | 'analysis'
+  | 'scenarios'
+  | 'catalogue'
+  | 'templates';
 
 interface AppLayoutProps {
   readonly appName: string;

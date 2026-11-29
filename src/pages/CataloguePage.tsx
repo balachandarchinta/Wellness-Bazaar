@@ -5,7 +5,7 @@ import { CatalogueFilterBar } from '../components/catalogue/CatalogueFilterBar';
 import { CatalogueOverview } from '../components/catalogue/CatalogueOverview';
 import { CatalogueServiceGrid } from '../components/catalogue/CatalogueServiceGrid';
 import { ServiceDetailModal } from '../components/catalogue/ServiceDetailModal';
-import { ArrowLeftIcon, CheckIcon } from '../components/Icons';
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from '../components/Icons';
 import { StatusBadge } from '../components/StatusBadge';
 import { CATALOGUE_DATA_DISCLAIMER } from '../data/catalogue';
 import { buildCatalogueContextSnapshot } from '../domain/catalogue/catalogueEngine';
@@ -21,6 +21,7 @@ interface CataloguePageProps {
   readonly catalogue: UseCatalogueResult;
   readonly onBackToScenarios: () => void;
   readonly onBackToAnalysis: () => void;
+  readonly onExploreTemplates?: () => void;
 }
 
 const PHASE6_JOURNEY_STEPS = [
@@ -42,6 +43,7 @@ export function CataloguePage({
   catalogue,
   onBackToScenarios,
   onBackToAnalysis,
+  onExploreTemplates,
 }: CataloguePageProps) {
   const contextSnapshot = useMemo(
     () => buildCatalogueContextSnapshot(assessmentData, profile),
@@ -171,20 +173,32 @@ export function CataloguePage({
         </p>
       </Card>
 
-      {/* Phase 7 Placeholder */}
-      <Card as="section" className="border-slate-200 bg-slate-50 p-6">
+      {/* Next Stage: Phase 7 Wellness Programme Templates */}
+      <Card as="section" className="border-emerald-200 bg-emerald-50/40 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-slate-950">
-            Next Stage: Programme Curation, Comparison &amp; Customisation
+            Next Stage: Wellness Programme Templates
           </h2>
-          <StatusBadge label="Coming in Phase 7" tone="slate" />
+          <StatusBadge label="Step 06 · Ready" tone="emerald" />
         </div>
         <p className="mt-2 text-sm leading-relaxed text-slate-700">
-          In upcoming phases, this structured Wellness Catalogue will power curated
-          programme templates, side-by-side package comparison, customisation, and
-          indicative quotation workflows. No automated recommendations, package builders,
-          or commercial quotes are generated in Phase 6.
+          Explore reusable corporate wellness programme templates structured from these
+          catalogue services—complete with core and optional components, rollout
+          timelines, and delivery cadences. Your catalogue search and filters remain
+          preserved in this session.
         </p>
+        {onExploreTemplates && (
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={onExploreTemplates}
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-900"
+            >
+              <span>Explore Programme Templates</span>
+              <ArrowRightIcon className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </Card>
 
       {/* Accessible Service Detail Modal */}
