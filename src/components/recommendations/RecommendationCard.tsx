@@ -7,8 +7,9 @@ import type {
   RecommendationClassification,
 } from '../../types/recommendation';
 import { Card } from '../Card';
-import { ArrowRightIcon } from '../Icons';
+import { ArrowRightIcon, CheckIcon } from '../Icons';
 import { StatusBadge } from '../StatusBadge';
+import { cn } from '../../utils/classNames';
 
 function getClassificationTone(
   classification: RecommendationClassification,
@@ -24,12 +25,18 @@ function getClassificationTone(
 
 interface RecommendationCardProps {
   readonly recommendation: ProgrammeRecommendation;
+  readonly isSelectedForComparison?: boolean;
+  readonly isComparisonLimitReached?: boolean;
   readonly onExplore: (templateId: string) => void;
+  readonly onToggleCompare?: (templateId: string) => void;
 }
 
 export function RecommendationCard({
   recommendation,
+  isSelectedForComparison = false,
+  isComparisonLimitReached = false,
   onExplore,
+  onToggleCompare,
 }: RecommendationCardProps) {
   const { template, coreComponents, optionalComponents } =
     recommendation.resolvedTemplate;
@@ -156,7 +163,7 @@ export function RecommendationCard({
         </div>
       </div>
 
-      <div className="border-t border-slate-100 pt-3">
+      <div className="space-y-2 border-t border-slate-100 pt-3">
         <button
           type="button"
           onClick={() => {
@@ -168,6 +175,39 @@ export function RecommendationCard({
           <span>Explore recommendation</span>
           <ArrowRightIcon className="h-4 w-4" />
         </button>
+
+        {onToggleCompare && (
+          <button
+            type="button"
+            aria-pressed={isSelectedForComparison}
+            disabled={!isSelectedForComparison && isComparisonLimitReached}
+            onClick={() => {
+              onToggleCompare(recommendation.templateId);
+            }}
+            aria-label={
+              isSelectedForComparison
+                ? `Remove ${recommendation.templateName} from comparison`
+                : `Add ${recommendation.templateName} to comparison`
+            }
+            className={cn(
+              'inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors',
+              isSelectedForComparison
+                ? 'border-emerald-700 bg-emerald-50 text-emerald-950 hover:bg-emerald-100'
+                : isComparisonLimitReached
+                  ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400'
+                  : 'border-slate-300 bg-white text-slate-800 hover:border-emerald-400 hover:bg-slate-50',
+            )}
+          >
+            {isSelectedForComparison && <CheckIcon className="h-3.5 w-3.5" />}
+            <span>
+              {isSelectedForComparison
+                ? 'Added to comparison'
+                : isComparisonLimitReached
+                  ? 'Comparison limit reached (3/3)'
+                  : 'Add to compare'}
+            </span>
+          </button>
+        )}
       </div>
     </Card>
   );

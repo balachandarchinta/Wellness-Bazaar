@@ -61,7 +61,9 @@ describe('Phase 8 Explainable Recommendation Engine workspace and end-to-end int
       screen.getByRole('heading', { level: 1, name: 'Programme Recommendations' }),
     ).toBeInTheDocument();
     expect(screen.getByText('NovaCare Global')).toBeInTheDocument();
-    expect(screen.getByText('Coming in Phase 9')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Open Package Comparison' }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/Showing 6 of 6 recommendations/i)).toBeInTheDocument();
 
     // Mental Wellness Programme should rank #1 for mental_wellbeing + none + 12_months
