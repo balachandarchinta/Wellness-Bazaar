@@ -13,7 +13,8 @@ export type AppView =
   | 'analysis'
   | 'scenarios'
   | 'catalogue'
-  | 'templates';
+  | 'templates'
+  | 'recommendations';
 
 interface AppLayoutProps {
   readonly appName: string;

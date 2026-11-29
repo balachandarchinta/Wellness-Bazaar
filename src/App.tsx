@@ -6,6 +6,7 @@ import { PRIMARY_NAV_ITEMS } from './data/navigation';
 import { useAnalysis } from './hooks/useAnalysis';
 import { useAssessment } from './hooks/useAssessment';
 import { useCatalogue } from './hooks/useCatalogue';
+import { useRecommendations } from './hooks/useRecommendations';
 import { useScenarios } from './hooks/useScenarios';
 import { useTemplates } from './hooks/useTemplates';
 import { AppLayout, type AppView } from './layouts/AppLayout';
@@ -14,6 +15,7 @@ import { AssessmentPage } from './pages/AssessmentPage';
 import { CataloguePage } from './pages/CataloguePage';
 import { CuratorPage } from './pages/CuratorPage';
 import { HomePage } from './pages/HomePage';
+import { RecommendationsPage } from './pages/RecommendationsPage';
 import { ScenariosPage } from './pages/ScenariosPage';
 import { TemplatesPage } from './pages/TemplatesPage';
 
@@ -26,6 +28,12 @@ export function App() {
   const scenarios = useScenarios();
   const catalogue = useCatalogue();
   const templates = useTemplates();
+  const recommendations = useRecommendations(
+    assessment.data,
+    analysis.profile,
+    assessment.isConfirmed,
+    analysis.isProfileConfirmed,
+  );
 
   useEffect(() => {
     if (
@@ -34,7 +42,8 @@ export function App() {
       activeView === 'analysis' ||
       activeView === 'scenarios' ||
       activeView === 'catalogue' ||
-      activeView === 'templates'
+      activeView === 'templates' ||
+      activeView === 'recommendations'
     ) {
       window.scrollTo({ top: 0, behavior: 'auto' });
       document.getElementById('main-content')?.focus({ preventScroll: true });
@@ -92,6 +101,14 @@ export function App() {
     setActiveView('templates');
   };
 
+  const handleOpenRecommendations = () => {
+    if (!assessment.isConfirmed || !analysis.isProfileConfirmed || !analysis.profile) {
+      setActiveView(assessment.isConfirmed ? 'analysis' : 'assessment');
+      return;
+    }
+    setActiveView('recommendations');
+  };
+
   const handleEditAssessmentFromAnalysis = () => {
     assessment.reopenForEditing();
     setActiveView('assessment');
@@ -122,10 +139,24 @@ export function App() {
         onStartCurating={handleStartCurating}
         onNavigateWelcome={handleNavigateWelcome}
       >
-        {activeView === 'templates' &&
+        {activeView === 'recommendations' &&
         assessment.isConfirmed &&
         analysis.isProfileConfirmed &&
         analysis.profile ? (
+          <RecommendationsPage
+            appName={config.appName}
+            assessmentData={assessment.data}
+            profile={analysis.profile}
+            recommendations={recommendations}
+            onBackToTemplates={handleOpenTemplates}
+            onBackToCatalogue={handleOpenCatalogue}
+            onBackToScenarios={handleOpenScenarios}
+            onBackToAnalysis={handleOpenAnalysis}
+          />
+        ) : activeView === 'templates' &&
+          assessment.isConfirmed &&
+          analysis.isProfileConfirmed &&
+          analysis.profile ? (
           <TemplatesPage
             appName={config.appName}
             assessmentData={assessment.data}
@@ -134,6 +165,7 @@ export function App() {
             onBackToCatalogue={handleOpenCatalogue}
             onBackToScenarios={handleOpenScenarios}
             onBackToAnalysis={handleOpenAnalysis}
+            onExploreRecommendations={handleOpenRecommendations}
           />
         ) : activeView === 'catalogue' &&
           assessment.isConfirmed &&

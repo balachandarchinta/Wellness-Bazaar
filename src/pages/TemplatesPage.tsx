@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Card } from '../components/Card';
 import { CatalogueContextBanner } from '../components/catalogue/CatalogueContextBanner';
 import { ServiceDetailModal } from '../components/catalogue/ServiceDetailModal';
-import { ArrowLeftIcon, CheckIcon } from '../components/Icons';
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from '../components/Icons';
 import { StatusBadge } from '../components/StatusBadge';
 import { TemplateDetailModal } from '../components/templates/TemplateDetailModal';
 import { TemplateFilterBar } from '../components/templates/TemplateFilterBar';
@@ -23,6 +23,7 @@ interface TemplatesPageProps {
   readonly onBackToCatalogue: () => void;
   readonly onBackToScenarios: () => void;
   readonly onBackToAnalysis: () => void;
+  readonly onExploreRecommendations?: () => void;
 }
 
 const PHASE7_JOURNEY_STEPS = [
@@ -45,6 +46,7 @@ export function TemplatesPage({
   onBackToCatalogue,
   onBackToScenarios,
   onBackToAnalysis,
+  onExploreRecommendations,
 }: TemplatesPageProps) {
   const contextSnapshot = useMemo(
     () => buildCatalogueContextSnapshot(assessmentData, profile),
@@ -183,20 +185,31 @@ export function TemplatesPage({
         </p>
       </Card>
 
-      {/* Phase 8 Placeholder */}
-      <Card as="section" className="border-slate-200 bg-slate-50 p-6">
+      {/* Next Stage: Phase 8 Explainable Recommendations */}
+      <Card as="section" className="border-emerald-200 bg-emerald-50/40 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-slate-950">
-            Next Stage: Package Comparison, Customisation &amp; Indicative Quotes
+            Next Stage: Explainable Programme Recommendations
           </h2>
-          <StatusBadge label="Coming in Phase 8" tone="slate" />
+          <StatusBadge label="Step 07 · Ready" tone="emerald" />
         </div>
         <p className="mt-2 text-sm leading-relaxed text-slate-700">
-          In upcoming phases, these structured programme templates will support curated
-          recommendations, side-by-side comparison, interactive customisation, and
-          indicative quotation workflows. No automated selection, pricing engine, or
-          commercial quotes are generated in Phase 7.
+          Generate a deterministic, ranked shortlist of suitable wellness programme
+          templates grounded in your confirmed Assessment and Wellness Needs Profile—with
+          transparent dimension scores, matched objectives, and explicit limitations.
         </p>
+        {onExploreRecommendations && (
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={onExploreRecommendations}
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-900"
+            >
+              <span>View Recommendations</span>
+              <ArrowRightIcon className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </Card>
 
       {/* Accessible Template Detail Modal */}

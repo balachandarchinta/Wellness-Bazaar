@@ -62,7 +62,9 @@ describe('Phase 7 Wellness Programme Templates workspace, detail modal, and stat
     // Confirmed read-only context from Phase 3 & 4
     expect(screen.getByText('Apex BioSystems')).toBeInTheDocument();
     expect(screen.getByText(/500 employees/i)).toBeInTheDocument();
-    expect(screen.getByText('Coming in Phase 8')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'View Recommendations' }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/Showing 6 of 6 templates/i)).toBeInTheDocument();
 
     // Category pill filter
