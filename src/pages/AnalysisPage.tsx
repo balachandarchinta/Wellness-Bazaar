@@ -15,6 +15,7 @@ interface AnalysisPageProps {
   readonly isProfileConfirmed: boolean;
   readonly onConfirmProfile: () => void;
   readonly onReopenAnalysis: () => void;
+  readonly onExploreScenarios?: () => void;
   readonly onBackToAssessment: () => void;
   readonly onEditAssessment: () => void;
 }
@@ -25,6 +26,7 @@ export function AnalysisPage({
   isProfileConfirmed,
   onConfirmProfile,
   onReopenAnalysis,
+  onExploreScenarios,
   onBackToAssessment,
   onEditAssessment,
 }: AnalysisPageProps) {
@@ -93,6 +95,7 @@ export function AnalysisPage({
       {isProfileConfirmed ? (
         <AnalysisConfirmedView
           profile={profile}
+          onExploreScenarios={onExploreScenarios}
           onReturnToAnalysis={onReopenAnalysis}
           onEditAssessment={onEditAssessment}
         />

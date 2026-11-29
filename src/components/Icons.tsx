@@ -118,6 +118,16 @@ export function EditIcon({ className }: IconProps) {
   );
 }
 
+export function DownloadIcon({ className }: IconProps) {
+  return (
+    <SvgFrame className={className}>
+      <path d="M12 4v11" />
+      <path d="m7.5 11.5 4.5 4.5 4.5-4.5" />
+      <path d="M4 19h16" />
+    </SvgFrame>
+  );
+}
+
 export function CloseIcon({ className }: IconProps) {
   return (
     <SvgFrame className={className}>

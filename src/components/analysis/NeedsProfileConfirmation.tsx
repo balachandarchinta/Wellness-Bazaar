@@ -1,6 +1,6 @@
 import type { WellnessNeedsProfile } from '../../types/analysis';
 import { Card } from '../Card';
-import { ArrowLeftIcon, CheckIcon, EditIcon } from '../Icons';
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, EditIcon } from '../Icons';
 import { StatusBadge } from '../StatusBadge';
 
 interface ProfileSnapshotProps {
@@ -125,12 +125,14 @@ export function NeedsProfileConfirmCard({
 
 interface AnalysisConfirmedViewProps {
   readonly profile: WellnessNeedsProfile;
+  readonly onExploreScenarios?: () => void;
   readonly onReturnToAnalysis: () => void;
   readonly onEditAssessment: () => void;
 }
 
 export function AnalysisConfirmedView({
   profile,
+  onExploreScenarios,
   onReturnToAnalysis,
   onEditAssessment,
 }: AnalysisConfirmedViewProps) {
@@ -157,18 +159,29 @@ export function AnalysisConfirmedView({
               <strong className="font-semibold text-slate-950">
                 {profile.executiveSummary.organisationLabel}
               </strong>{' '}
-              is confirmed for this session. You can return to the full analysis or edit
-              the underlying assessment at any time.
+              is confirmed for this session. Continue to Scenario Exploration to test
+              budget, existing programme, OPD, and preventive health scenarios.
             </p>
           </div>
 
           <ProfileSnapshotGrid profile={profile} />
 
           <div className="flex flex-wrap gap-3 pt-1">
+            {onExploreScenarios && (
+              <button
+                type="button"
+                onClick={onExploreScenarios}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-900"
+              >
+                <span>Explore Scenarios</span>
+                <ArrowRightIcon className="h-4 w-4" />
+              </button>
+            )}
+
             <button
               type="button"
               onClick={onReturnToAnalysis}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-900"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
             >
               <ArrowLeftIcon className="h-4 w-4" />
               <span>Return to Analysis</span>
@@ -189,15 +202,15 @@ export function AnalysisConfirmedView({
       <Card as="section" className="border-slate-200 bg-slate-50 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-bold text-slate-950">
-            Next Stage: Wellness Catalogue &amp; Package Curation
+            Next Stage: Scenario Exploration
           </h3>
-          <StatusBadge label="Coming in Phase 5" tone="slate" />
+          <StatusBadge label="Step 04 · Ready" tone="emerald" />
         </div>
         <p className="mt-2 text-sm leading-relaxed text-slate-700">
-          In the next phase, this confirmed Wellness Needs Profile will guide curated
-          wellness offerings, package comparison, and customisation. No commercial
-          packages, vendor recommendations, premiums, or quotations have been generated in
-          Phase 4.
+          Explore structured corporate wellness scenarios (Budget-led, Existing Programme,
+          OPD-led, and Preventive Health) with synthetic sample datasets, editable
+          parameters, and transparent calculations. No catalogue matching or vendor
+          pricing is generated yet.
         </p>
       </Card>
     </div>

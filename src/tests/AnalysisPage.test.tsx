@@ -103,7 +103,7 @@ describe('Phase 4 Wellness Needs Analysis workflow', () => {
         name: 'Wellness Needs Profile Confirmed',
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Coming in Phase 5')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Explore Scenarios' })).toBeInTheDocument();
 
     // Return to Analysis works cleanly
     await user.click(screen.getByRole('button', { name: 'Return to Analysis' }));

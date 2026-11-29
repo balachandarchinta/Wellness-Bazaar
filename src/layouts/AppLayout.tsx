@@ -6,7 +6,7 @@ import { BRAND_INFO } from '../data/navigation';
 import { isSafeNavigationHref } from '../domain/inputValidation';
 import type { NavItem } from '../types/common';
 
-export type AppView = 'welcome' | 'curator' | 'assessment' | 'analysis';
+export type AppView = 'welcome' | 'curator' | 'assessment' | 'analysis' | 'scenarios';
 
 interface AppLayoutProps {
   readonly appName: string;

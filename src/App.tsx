@@ -5,11 +5,13 @@ import { getAppConfig } from './config/env';
 import { PRIMARY_NAV_ITEMS } from './data/navigation';
 import { useAnalysis } from './hooks/useAnalysis';
 import { useAssessment } from './hooks/useAssessment';
+import { useScenarios } from './hooks/useScenarios';
 import { AppLayout, type AppView } from './layouts/AppLayout';
 import { AnalysisPage } from './pages/AnalysisPage';
 import { AssessmentPage } from './pages/AssessmentPage';
 import { CuratorPage } from './pages/CuratorPage';
 import { HomePage } from './pages/HomePage';
+import { ScenariosPage } from './pages/ScenariosPage';
 
 export function App() {
   const config = getAppConfig();
@@ -17,12 +19,14 @@ export function App() {
   const [pendingSectionId, setPendingSectionId] = useState<string | null>(null);
   const assessment = useAssessment();
   const analysis = useAnalysis(assessment.data, assessment.isConfirmed);
+  const scenarios = useScenarios();
 
   useEffect(() => {
     if (
       activeView === 'curator' ||
       activeView === 'assessment' ||
-      activeView === 'analysis'
+      activeView === 'analysis' ||
+      activeView === 'scenarios'
     ) {
       window.scrollTo({ top: 0, behavior: 'auto' });
       document.getElementById('main-content')?.focus({ preventScroll: true });
@@ -56,6 +60,14 @@ export function App() {
     setActiveView('analysis');
   };
 
+  const handleOpenScenarios = () => {
+    if (!assessment.isConfirmed || !analysis.isProfileConfirmed) {
+      setActiveView(assessment.isConfirmed ? 'analysis' : 'assessment');
+      return;
+    }
+    setActiveView('scenarios');
+  };
+
   const handleEditAssessmentFromAnalysis = () => {
     assessment.reopenForEditing();
     setActiveView('assessment');
@@ -86,13 +98,23 @@ export function App() {
         onStartCurating={handleStartCurating}
         onNavigateWelcome={handleNavigateWelcome}
       >
-        {activeView === 'analysis' && analysis.profile ? (
+        {activeView === 'scenarios' &&
+        assessment.isConfirmed &&
+        analysis.isProfileConfirmed ? (
+          <ScenariosPage
+            appName={config.appName}
+            assessmentData={assessment.data}
+            scenarios={scenarios}
+            onBackToAnalysis={handleOpenAnalysis}
+          />
+        ) : activeView === 'analysis' && analysis.profile ? (
           <AnalysisPage
             appName={config.appName}
             profile={analysis.profile}
             isProfileConfirmed={analysis.isProfileConfirmed}
             onConfirmProfile={analysis.confirmProfile}
             onReopenAnalysis={analysis.reopenAnalysis}
+            onExploreScenarios={handleOpenScenarios}
             onBackToAssessment={handleStartAssessment}
             onEditAssessment={handleEditAssessmentFromAnalysis}
           />
