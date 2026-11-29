@@ -12,12 +12,16 @@ import type { UseAssessmentResult } from '../hooks/useAssessment';
 interface AssessmentPageProps {
   readonly appName: string;
   readonly assessment: UseAssessmentResult;
+  readonly isProfileConfirmed?: boolean;
+  readonly onAnalyseNeeds?: () => void;
   readonly onBackToCurator: () => void;
 }
 
 export function AssessmentPage({
   appName,
   assessment,
+  isProfileConfirmed = false,
+  onAnalyseNeeds,
   onBackToCurator,
 }: AssessmentPageProps) {
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -96,6 +100,8 @@ export function AssessmentPage({
       {assessment.isConfirmed ? (
         <AssessmentConfirmed
           data={assessment.data}
+          isProfileConfirmed={isProfileConfirmed}
+          onAnalyseNeeds={onAnalyseNeeds}
           onEditAssessment={() => {
             assessment.reopenForEditing();
           }}

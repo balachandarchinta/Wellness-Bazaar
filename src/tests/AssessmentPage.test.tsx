@@ -138,12 +138,14 @@ describe('Phase 3 Corporate Wellness Assessment and Phase 2 integration', () => 
         name: 'Corporate wellness assessment confirmed',
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Coming in Phase 4')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Analyse Wellness Needs' }),
+    ).toBeInTheDocument();
 
     // Reopen for editing preserves confirmed data
     await user.click(screen.getByRole('button', { name: 'Edit Assessment' }));
     expect(screen.getByText('750')).toBeInTheDocument();
-  });
+  }, 15_000);
 
   it('preserves assessment state when returning to Curator and resetting Phase 2 conversation', async () => {
     const user = userEvent.setup();

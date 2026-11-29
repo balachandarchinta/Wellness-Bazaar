@@ -3,8 +3,10 @@ import type { AssessmentProgressStatus } from './components/conversation/Curator
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { getAppConfig } from './config/env';
 import { PRIMARY_NAV_ITEMS } from './data/navigation';
+import { useAnalysis } from './hooks/useAnalysis';
 import { useAssessment } from './hooks/useAssessment';
 import { AppLayout, type AppView } from './layouts/AppLayout';
+import { AnalysisPage } from './pages/AnalysisPage';
 import { AssessmentPage } from './pages/AssessmentPage';
 import { CuratorPage } from './pages/CuratorPage';
 import { HomePage } from './pages/HomePage';
@@ -14,9 +16,14 @@ export function App() {
   const [activeView, setActiveView] = useState<AppView>('welcome');
   const [pendingSectionId, setPendingSectionId] = useState<string | null>(null);
   const assessment = useAssessment();
+  const analysis = useAnalysis(assessment.data, assessment.isConfirmed);
 
   useEffect(() => {
-    if (activeView === 'curator' || activeView === 'assessment') {
+    if (
+      activeView === 'curator' ||
+      activeView === 'assessment' ||
+      activeView === 'analysis'
+    ) {
       window.scrollTo({ top: 0, behavior: 'auto' });
       document.getElementById('main-content')?.focus({ preventScroll: true });
       return;
@@ -38,6 +45,19 @@ export function App() {
   };
 
   const handleStartAssessment = () => {
+    setActiveView('assessment');
+  };
+
+  const handleOpenAnalysis = () => {
+    if (!assessment.isConfirmed) {
+      setActiveView('assessment');
+      return;
+    }
+    setActiveView('analysis');
+  };
+
+  const handleEditAssessmentFromAnalysis = () => {
+    assessment.reopenForEditing();
     setActiveView('assessment');
   };
 
@@ -66,10 +86,22 @@ export function App() {
         onStartCurating={handleStartCurating}
         onNavigateWelcome={handleNavigateWelcome}
       >
-        {activeView === 'assessment' ? (
+        {activeView === 'analysis' && analysis.profile ? (
+          <AnalysisPage
+            appName={config.appName}
+            profile={analysis.profile}
+            isProfileConfirmed={analysis.isProfileConfirmed}
+            onConfirmProfile={analysis.confirmProfile}
+            onReopenAnalysis={analysis.reopenAnalysis}
+            onBackToAssessment={handleStartAssessment}
+            onEditAssessment={handleEditAssessmentFromAnalysis}
+          />
+        ) : activeView === 'assessment' ? (
           <AssessmentPage
             appName={config.appName}
             assessment={assessment}
+            isProfileConfirmed={analysis.isProfileConfirmed}
+            onAnalyseNeeds={handleOpenAnalysis}
             onBackToCurator={handleStartCurating}
           />
         ) : activeView === 'curator' ? (

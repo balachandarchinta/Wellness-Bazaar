@@ -2,17 +2,21 @@ import { getAssessmentLabels } from '../../domain/assessmentValidation';
 import { sanitizeText } from '../../domain/inputValidation';
 import type { AssessmentData } from '../../types/assessment';
 import { Card } from '../Card';
-import { ArrowLeftIcon, CheckIcon, EditIcon } from '../Icons';
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, EditIcon } from '../Icons';
 import { StatusBadge } from '../StatusBadge';
 
 interface AssessmentConfirmedProps {
   readonly data: AssessmentData;
+  readonly isProfileConfirmed?: boolean;
+  readonly onAnalyseNeeds?: () => void;
   readonly onEditAssessment: () => void;
   readonly onBackToCurator: () => void;
 }
 
 export function AssessmentConfirmed({
   data,
+  isProfileConfirmed = false,
+  onAnalyseNeeds,
   onEditAssessment,
   onBackToCurator,
 }: AssessmentConfirmedProps) {
@@ -40,8 +44,8 @@ export function AssessmentConfirmed({
             <p className="max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base">
               Your structured requirements for{' '}
               <strong className="font-semibold text-slate-950">{orgName}</strong> have
-              been captured for this browser session. You can revisit or edit any section
-              at any time.
+              been captured for this browser session. You can now analyse your wellness
+              needs or revisit any section to edit your inputs.
             </p>
           </div>
 
@@ -77,6 +81,21 @@ export function AssessmentConfirmed({
           </dl>
 
           <div className="flex flex-wrap gap-3 pt-2">
+            {onAnalyseNeeds && (
+              <button
+                type="button"
+                onClick={onAnalyseNeeds}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-900"
+              >
+                <span>
+                  {isProfileConfirmed
+                    ? 'View Confirmed Needs Profile'
+                    : 'Analyse Wellness Needs'}
+                </span>
+                <ArrowRightIcon className="h-4 w-4" />
+              </button>
+            )}
+
             <button
               type="button"
               onClick={onEditAssessment}
@@ -89,7 +108,7 @@ export function AssessmentConfirmed({
             <button
               type="button"
               onClick={onBackToCurator}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-900"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
             >
               <ArrowLeftIcon className="h-4 w-4" />
               <span>Return to Curator</span>
@@ -101,15 +120,18 @@ export function AssessmentConfirmed({
       <Card as="section" className="border-slate-200 bg-slate-50 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-bold text-slate-950">
-            Next Stage: Workforce &amp; Benefits Analysis
+            Next Stage: Wellness Needs Analysis
           </h3>
-          <StatusBadge label="Coming in Phase 4" tone="slate" />
+          <StatusBadge
+            label={isProfileConfirmed ? 'Profile Confirmed' : 'Step 03 · Ready'}
+            tone="emerald"
+          />
         </div>
         <p className="mt-2 text-sm leading-relaxed text-slate-700">
-          In the next development phase, your confirmed corporate wellness assessment will
-          feed into scenario analysis, existing benefits review, and programme curation.
-          No wellness catalogue recommendations, package pricing, or quotations have been
-          generated in Phase 3.
+          Generate a deterministic, explainable Wellness Needs Profile highlighting
+          primary and secondary priorities, reported coverage gaps or uncertainties,
+          programme constraints, and planning considerations. No commercial packages or
+          quotations are generated yet.
         </p>
       </Card>
     </div>
