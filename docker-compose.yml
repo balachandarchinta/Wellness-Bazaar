@@ -1,0 +1,29 @@
+services:
+  # Default keyless production-like build served via Nginx on http://localhost:8080
+  web:
+    build:
+      context: .
+      target: production
+    ports:
+      - '8080:80'
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1/health || exit 1']
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  # Optional hot-reload development server: `docker compose --profile dev up web-dev`
+  web-dev:
+    profiles: ['dev']
+    build:
+      context: .
+      target: dev
+    ports:
+      - '5173:5173'
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - VITE_APP_ENV=development
