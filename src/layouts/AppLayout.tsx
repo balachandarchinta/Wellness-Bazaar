@@ -6,7 +6,7 @@ import { BRAND_INFO } from '../data/navigation';
 import { isSafeNavigationHref } from '../domain/inputValidation';
 import type { NavItem } from '../types/common';
 
-export type AppView = 'welcome' | 'curator';
+export type AppView = 'welcome' | 'curator' | 'assessment';
 
 interface AppLayoutProps {
   readonly appName: string;
@@ -50,7 +50,7 @@ export function AppLayout({
 
   const handleNavItemClick = (href: string) => {
     setMobileMenuOpen(false);
-    if (activeView === 'curator') {
+    if (activeView !== 'welcome') {
       const sectionId = href.startsWith('#') ? href.slice(1) : undefined;
       onNavigateWelcome(sectionId);
     }
@@ -58,14 +58,14 @@ export function AppLayout({
 
   const handleBrandClick = () => {
     setMobileMenuOpen(false);
-    if (activeView === 'curator') {
+    if (activeView !== 'welcome') {
       onNavigateWelcome('hero');
     }
   };
 
   const handleMobilePrimaryAction = () => {
     setMobileMenuOpen(false);
-    if (activeView === 'curator') {
+    if (activeView !== 'welcome') {
       onNavigateWelcome();
     } else {
       onStartCurating();
@@ -81,7 +81,7 @@ export function AppLayout({
           <a
             href="#hero"
             onClick={(event) => {
-              if (activeView === 'curator') {
+              if (activeView !== 'welcome') {
                 event.preventDefault();
                 handleBrandClick();
               }
@@ -105,7 +105,7 @@ export function AppLayout({
                 key={item.id}
                 href={item.href}
                 onClick={(event) => {
-                  if (activeView === 'curator') {
+                  if (activeView !== 'welcome') {
                     event.preventDefault();
                   }
                   handleNavItemClick(item.href);
@@ -173,7 +173,7 @@ export function AppLayout({
                   <a
                     href={item.href}
                     onClick={(event) => {
-                      if (activeView === 'curator') {
+                      if (activeView !== 'welcome') {
                         event.preventDefault();
                       }
                       handleNavItemClick(item.href);
@@ -190,7 +190,7 @@ export function AppLayout({
                   onClick={handleMobilePrimaryAction}
                   className="w-full rounded-xl bg-emerald-800 px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-emerald-900"
                 >
-                  {activeView === 'curator' ? 'Welcome Overview' : 'Start Curating'}
+                  {activeView !== 'welcome' ? 'Welcome Overview' : 'Start Curating'}
                 </button>
               </li>
             </ul>

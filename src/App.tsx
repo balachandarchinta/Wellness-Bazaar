@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
+import type { AssessmentProgressStatus } from './components/conversation/CuratorSidebar';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { getAppConfig } from './config/env';
 import { PRIMARY_NAV_ITEMS } from './data/navigation';
+import { useAssessment } from './hooks/useAssessment';
 import { AppLayout, type AppView } from './layouts/AppLayout';
+import { AssessmentPage } from './pages/AssessmentPage';
 import { CuratorPage } from './pages/CuratorPage';
 import { HomePage } from './pages/HomePage';
 
@@ -10,9 +13,10 @@ export function App() {
   const config = getAppConfig();
   const [activeView, setActiveView] = useState<AppView>('welcome');
   const [pendingSectionId, setPendingSectionId] = useState<string | null>(null);
+  const assessment = useAssessment();
 
   useEffect(() => {
-    if (activeView === 'curator') {
+    if (activeView === 'curator' || activeView === 'assessment') {
       window.scrollTo({ top: 0, behavior: 'auto' });
       document.getElementById('main-content')?.focus({ preventScroll: true });
       return;
@@ -33,6 +37,10 @@ export function App() {
     setActiveView('curator');
   };
 
+  const handleStartAssessment = () => {
+    setActiveView('assessment');
+  };
+
   const handleNavigateWelcome = (sectionId?: string) => {
     setActiveView('welcome');
     if (sectionId) {
@@ -43,6 +51,12 @@ export function App() {
     document.getElementById('main-content')?.focus({ preventScroll: true });
   };
 
+  const assessmentStatus: AssessmentProgressStatus = assessment.isConfirmed
+    ? 'completed'
+    : assessment.hasProgress
+      ? 'in_progress'
+      : 'not_started';
+
   return (
     <ErrorBoundary>
       <AppLayout
@@ -52,12 +66,20 @@ export function App() {
         onStartCurating={handleStartCurating}
         onNavigateWelcome={handleNavigateWelcome}
       >
-        {activeView === 'curator' ? (
+        {activeView === 'assessment' ? (
+          <AssessmentPage
+            appName={config.appName}
+            assessment={assessment}
+            onBackToCurator={handleStartCurating}
+          />
+        ) : activeView === 'curator' ? (
           <CuratorPage
             appName={config.appName}
             onBackToWelcome={() => {
               handleNavigateWelcome();
             }}
+            onStartAssessment={handleStartAssessment}
+            assessmentStatus={assessmentStatus}
           />
         ) : (
           <HomePage appName={config.appName} onStartCurating={handleStartCurating} />

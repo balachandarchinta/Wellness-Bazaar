@@ -101,6 +101,23 @@ export function ResetIcon({ className }: IconProps) {
   );
 }
 
+export function CheckIcon({ className }: IconProps) {
+  return (
+    <SvgFrame className={className}>
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </SvgFrame>
+  );
+}
+
+export function EditIcon({ className }: IconProps) {
+  return (
+    <SvgFrame className={className}>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5Z" />
+    </SvgFrame>
+  );
+}
+
 export function CloseIcon({ className }: IconProps) {
   return (
     <SvgFrame className={className}>

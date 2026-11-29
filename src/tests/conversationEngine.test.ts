@@ -88,55 +88,55 @@ describe('localConversationEngine', () => {
       followUpPhrase: string;
       expectedKeyword: RegExp;
     }[] = [
-        {
-          initialPrompt: 'We want to improve employee fitness.',
-          expectedTopic: 'fitness',
-          followUpPhrase: 'Tell me more.',
-          expectedKeyword: /fitness/i,
-        },
-        {
-          initialPrompt: 'Help me explore preventive health programmes.',
-          expectedTopic: 'preventive',
-          followUpPhrase: 'Explain further.',
-          expectedKeyword: /preventive health/i,
-        },
-        {
-          initialPrompt: 'Our team needs mental wellness support.',
-          expectedTopic: 'mental_wellness',
-          followUpPhrase: 'Can you elaborate?',
-          expectedKeyword: /mental wellness/i,
-        },
-        {
-          initialPrompt: 'We want to add nutrition coaching.',
-          expectedTopic: 'nutrition',
-          followUpPhrase: 'What are the options?',
-          expectedKeyword: /nutrition/i,
-        },
-        {
-          initialPrompt: 'Tell us about OPD benefits for employees.',
-          expectedTopic: 'healthcare_access',
-          followUpPhrase: 'Explain the benefits.',
-          expectedKeyword: /OPD|healthcare access/i,
-        },
-        {
-          initialPrompt: 'Our budget is ₹500 per employee.',
-          expectedTopic: 'budget',
-          followUpPhrase: 'Give me more details.',
-          expectedKeyword: /budget/i,
-        },
-        {
-          initialPrompt: 'We want a 12-month programme.',
-          expectedTopic: 'duration',
-          followUpPhrase: 'How can we implement this?',
-          expectedKeyword: /12-month|timeline|Q1/i,
-        },
-        {
-          initialPrompt: 'We have an existing wellness programme with low usage.',
-          expectedTopic: 'existing_programme',
-          followUpPhrase: 'What else?',
-          expectedKeyword: /existing wellness/i,
-        },
-      ];
+      {
+        initialPrompt: 'We want to improve employee fitness.',
+        expectedTopic: 'fitness',
+        followUpPhrase: 'Tell me more.',
+        expectedKeyword: /fitness/i,
+      },
+      {
+        initialPrompt: 'Help me explore preventive health programmes.',
+        expectedTopic: 'preventive',
+        followUpPhrase: 'Explain further.',
+        expectedKeyword: /preventive health/i,
+      },
+      {
+        initialPrompt: 'Our team needs mental wellness support.',
+        expectedTopic: 'mental_wellness',
+        followUpPhrase: 'Can you elaborate?',
+        expectedKeyword: /mental wellness/i,
+      },
+      {
+        initialPrompt: 'We want to add nutrition coaching.',
+        expectedTopic: 'nutrition',
+        followUpPhrase: 'What are the options?',
+        expectedKeyword: /nutrition/i,
+      },
+      {
+        initialPrompt: 'Tell us about OPD benefits for employees.',
+        expectedTopic: 'healthcare_access',
+        followUpPhrase: 'Explain the benefits.',
+        expectedKeyword: /OPD|healthcare access/i,
+      },
+      {
+        initialPrompt: 'Our budget is ₹500 per employee.',
+        expectedTopic: 'budget',
+        followUpPhrase: 'Give me more details.',
+        expectedKeyword: /budget/i,
+      },
+      {
+        initialPrompt: 'We want a 12-month programme.',
+        expectedTopic: 'duration',
+        followUpPhrase: 'How can we implement this?',
+        expectedKeyword: /12-month|timeline|Q1/i,
+      },
+      {
+        initialPrompt: 'We have an existing wellness programme with low usage.',
+        expectedTopic: 'existing_programme',
+        followUpPhrase: 'What else?',
+        expectedKeyword: /existing wellness/i,
+      },
+    ];
 
     for (const scenario of followUpScenarios) {
       const { history, firstReply } = buildHistoryForPrompt(scenario.initialPrompt);

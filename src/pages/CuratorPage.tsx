@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { CuratorSidebar } from '../components/conversation/CuratorSidebar';
+import {
+  CuratorSidebar,
+  type AssessmentProgressStatus,
+} from '../components/conversation/CuratorSidebar';
 import { MessageBubble } from '../components/conversation/MessageBubble';
 import { MessageComposer } from '../components/conversation/MessageComposer';
 import {
   ArrowLeftIcon,
+  ArrowRightIcon,
   ResetIcon,
   VolumeOffIcon,
   VolumeOnIcon,
@@ -20,9 +24,17 @@ interface CuratorPageProps {
   readonly appName: string;
   readonly engine?: ConversationEngine;
   readonly onBackToWelcome: () => void;
+  readonly onStartAssessment?: () => void;
+  readonly assessmentStatus?: AssessmentProgressStatus;
 }
 
-export function CuratorPage({ appName, engine, onBackToWelcome }: CuratorPageProps) {
+export function CuratorPage({
+  appName,
+  engine,
+  onBackToWelcome,
+  onStartAssessment,
+  assessmentStatus = 'not_started',
+}: CuratorPageProps) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const messageListRef = useRef<HTMLDivElement>(null);
 
@@ -102,6 +114,19 @@ export function CuratorPage({ appName, engine, onBackToWelcome }: CuratorPagePro
     onBackToWelcome();
   };
 
+  const handleOpenAssessment = () => {
+    voice.cancelListening();
+    speech.stopSpeaking();
+    onStartAssessment?.();
+  };
+
+  const assessmentButtonLabel =
+    assessmentStatus === 'completed'
+      ? 'View Assessment'
+      : assessmentStatus === 'in_progress'
+        ? 'Continue Assessment'
+        : 'Start Assessment';
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       {/* Workspace Header Bar */}
@@ -127,6 +152,17 @@ export function CuratorPage({ appName, engine, onBackToWelcome }: CuratorPagePro
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {onStartAssessment && (
+            <button
+              type="button"
+              onClick={handleOpenAssessment}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-900 sm:text-sm"
+            >
+              <span>{assessmentButtonLabel}</span>
+              <ArrowRightIcon className="h-4 w-4" />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={speech.toggleAutoSpeak}
@@ -232,7 +268,11 @@ export function CuratorPage({ appName, engine, onBackToWelcome }: CuratorPagePro
         </section>
 
         <div className="lg:col-span-4">
-          <CuratorSidebar onSelectPrompt={handleSelectPrompt} />
+          <CuratorSidebar
+            onSelectPrompt={handleSelectPrompt}
+            onStartAssessment={onStartAssessment ? handleOpenAssessment : undefined}
+            assessmentStatus={assessmentStatus}
+          />
         </div>
       </div>
     </div>
