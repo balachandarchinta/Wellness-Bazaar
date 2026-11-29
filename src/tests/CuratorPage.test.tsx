@@ -75,6 +75,33 @@ afterEach(() => {
 });
 
 describe('CuratorPage conversational workspace', () => {
+  it('keeps initial mount scrolled to top without calling scrollIntoView and scrolls inner log on new messages', async () => {
+    const scrollIntoViewSpy = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoViewSpy;
+    const user = userEvent.setup();
+
+    render(<CuratorPage appName="Wellness Bazaar" onBackToWelcome={vi.fn()} />);
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Wellness Bazaar Curator' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back to Welcome' })).toBeInTheDocument();
+    expect(scrollIntoViewSpy).not.toHaveBeenCalled();
+
+    const log = screen.getByRole('log', { name: 'Conversation messages' });
+    Object.defineProperty(log, 'scrollHeight', {
+      configurable: true,
+      value: 640,
+    });
+    expect(log.scrollTop).toBe(0);
+
+    const input = screen.getByLabelText('Message the Wellness Bazaar curator');
+    await user.type(input, 'We want to improve employee fitness.{Enter}');
+
+    expect(scrollIntoViewSpy).not.toHaveBeenCalled();
+    expect(log.scrollTop).toBe(640);
+  });
+
   it('renders welcome message, starter prompts, and initiates conversation on prompt click', async () => {
     const user = userEvent.setup();
     render(<CuratorPage appName="Wellness Bazaar" onBackToWelcome={vi.fn()} />);
@@ -205,6 +232,7 @@ describe('CuratorPage conversational workspace', () => {
     expect(input).toHaveValue('Explore preventive health for hybrid teams');
 
     // Simulate permission-denied error on next attempt
+    await user.click(screen.getByRole('button', { name: 'Stop voice input' }));
     await user.click(screen.getByRole('button', { name: 'Start voice input' }));
     act(() => {
       MockSpeechRecognition.latestInstance?.onerror?.({ error: 'not-allowed' });
@@ -266,5 +294,31 @@ describe('CuratorPage conversational workspace', () => {
 
     unmount();
     expect(cancelMock.mock.calls.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('cancels active voice recognition cleanly on Reset and Back to Welcome navigation', async () => {
+    const user = userEvent.setup();
+    const onBackToWelcome = vi.fn();
+    setBrowserSpeechApis({ recognition: MockSpeechRecognition, synthesis: undefined });
+
+    render(<CuratorPage appName="Wellness Bazaar" onBackToWelcome={onBackToWelcome} />);
+
+    // Start listening then click Reset -> active recognition is aborted
+    await user.click(screen.getByRole('button', { name: 'Start voice input' }));
+    const firstInstance = MockSpeechRecognition.latestInstance;
+    expect(firstInstance).not.toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(firstInstance?.abort).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Start voice input' })).toBeInTheDocument();
+
+    // Start listening then click Back to Welcome -> active recognition is aborted
+    await user.click(screen.getByRole('button', { name: 'Start voice input' }));
+    const secondInstance = MockSpeechRecognition.latestInstance;
+    expect(secondInstance).not.toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Back to Welcome' }));
+    expect(secondInstance?.abort).toHaveBeenCalledTimes(1);
+    expect(onBackToWelcome).toHaveBeenCalledTimes(1);
   });
 });

@@ -24,7 +24,7 @@ interface CuratorPageProps {
 
 export function CuratorPage({ appName, engine, onBackToWelcome }: CuratorPageProps) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messageListRef = useRef<HTMLDivElement>(null);
 
   const speech = useSpeechOutput();
   const { autoSpeakEnabled, speakMessage } = speech;
@@ -46,20 +46,27 @@ export function CuratorPage({ appName, engine, onBackToWelcome }: CuratorPagePro
   const voice = useVoiceInput({
     onTranscriptFinalized: (transcript) => {
       conversation.appendVoiceTranscript(transcript);
-      inputRef.current?.focus();
     },
   });
 
   useEffect(() => {
-    const endElement = messagesEndRef.current;
-    if (endElement && typeof endElement.scrollIntoView === 'function') {
-      endElement.scrollIntoView({ block: 'nearest' });
+    const messageList = messageListRef.current;
+    if (!messageList) {
+      return;
+    }
+
+    // Only scroll the inner message pane; never use scrollIntoView() which moves the outer page viewport.
+    if (conversation.messages.length > 1) {
+      messageList.scrollTop = messageList.scrollHeight;
+    } else {
+      messageList.scrollTop = 0;
     }
   }, [conversation.messages.length]);
 
   const handleToggleVoice = () => {
     if (voice.status === 'listening') {
       voice.stopListening();
+      inputRef.current?.focus({ preventScroll: true });
     } else {
       speech.stopSpeaking();
       voice.startListening();
@@ -68,15 +75,15 @@ export function CuratorPage({ appName, engine, onBackToWelcome }: CuratorPagePro
 
   const handleSelectPrompt = (prompt: string) => {
     if (voice.status === 'listening') {
-      voice.stopListening();
+      voice.cancelListening();
     }
     conversation.submitMessage(prompt);
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   };
 
   const handleSubmit = () => {
     if (voice.status === 'listening') {
-      voice.stopListening();
+      voice.cancelListening();
     }
     conversation.submitMessage();
   };
@@ -86,7 +93,7 @@ export function CuratorPage({ appName, engine, onBackToWelcome }: CuratorPagePro
     voice.clearError();
     speech.stopSpeaking();
     conversation.resetConversation();
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   };
 
   const handleExitWorkspace = () => {
@@ -167,6 +174,7 @@ export function CuratorPage({ appName, engine, onBackToWelcome }: CuratorPagePro
         >
           {/* Scrollable Message History */}
           <div
+            ref={messageListRef}
             role="log"
             aria-live="polite"
             aria-relevant="additions"
@@ -205,8 +213,6 @@ export function CuratorPage({ appName, engine, onBackToWelcome }: CuratorPagePro
                 </div>
               </div>
             )}
-
-            <div ref={messagesEndRef} />
           </div>
 
           {/* Anchored Composer */}

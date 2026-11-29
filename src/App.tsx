@@ -12,7 +12,13 @@ export function App() {
   const [pendingSectionId, setPendingSectionId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (activeView !== 'welcome' || !pendingSectionId) {
+    if (activeView === 'curator') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+      return;
+    }
+
+    if (!pendingSectionId) {
       return;
     }
 
@@ -25,8 +31,6 @@ export function App() {
 
   const handleStartCurating = () => {
     setActiveView('curator');
-    window.scrollTo({ top: 0 });
-    document.getElementById('main-content')?.focus();
   };
 
   const handleNavigateWelcome = (sectionId?: string) => {
@@ -34,9 +38,9 @@ export function App() {
     if (sectionId) {
       setPendingSectionId(sectionId);
     } else {
-      window.scrollTo({ top: 0 });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
-    document.getElementById('main-content')?.focus();
+    document.getElementById('main-content')?.focus({ preventScroll: true });
   };
 
   return (
