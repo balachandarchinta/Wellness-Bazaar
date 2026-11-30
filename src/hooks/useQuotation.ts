@@ -30,7 +30,10 @@ export interface UseQuotationResult {
   readonly isViewingHistoricalVersion: boolean;
   readonly isStale: boolean;
   readonly staleReason: string | null;
+  readonly pendingSourceSwitchMode: QuotationSourceMode | null;
   readonly statusMessage: string | null;
+  readonly requestSourceMode: (mode: QuotationSourceMode) => void;
+  readonly dismissSourceSwitchPrompt: () => void;
   readonly generateQuotation: (sourceMode?: QuotationSourceMode) => boolean;
   readonly refreshQuotation: (options: {
     readonly preservePresentationEdits: boolean;
@@ -58,6 +61,8 @@ export function useQuotation(
 ): UseQuotationResult {
   const [preferredSourceMode, setPreferredSourceMode] =
     useState<QuotationSourceMode>('phase10_customised');
+  const [requestedSwitchMode, setRequestedSwitchMode] =
+    useState<QuotationSourceMode | null>(null);
   const [versions, setVersions] = useState<readonly QuotationVersionRecord[]>([]);
   const [selectedVersionNumber, setSelectedVersionNumber] = useState<number | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -115,6 +120,27 @@ export function useQuotation(
       : 'Your Phase 10 customised package or upstream corporate assessment changed since this quotation was generated. Refresh to create a reconciled new version without losing your edits.';
   }, [isStale, latestVersion, canGenerate]);
 
+  const pendingSourceSwitchMode = useMemo<QuotationSourceMode | null>(() => {
+    if (!requestedSwitchMode || !latestVersion || !canGenerate) {
+      return null;
+    }
+    if (requestedSwitchMode === 'phase11_segmented' && !canUsePhase11Source) {
+      return null;
+    }
+    return latestVersion.snapshot.sourceMode !== requestedSwitchMode
+      ? requestedSwitchMode
+      : null;
+  }, [requestedSwitchMode, latestVersion, canGenerate, canUsePhase11Source]);
+
+  const requestSourceMode = useCallback((mode: QuotationSourceMode) => {
+    setPreferredSourceMode(mode);
+    setRequestedSwitchMode(mode);
+  }, []);
+
+  const dismissSourceSwitchPrompt = useCallback(() => {
+    setRequestedSwitchMode(null);
+  }, []);
+
   const generateQuotation = useCallback(
     (requestedMode?: QuotationSourceMode): boolean => {
       if (!preferredRecommendation || !phase10State || !phase10Pricing) {
@@ -155,6 +181,7 @@ export function useQuotation(
 
       setVersions((prev) => [...prev, record]);
       setSelectedVersionNumber(nextVersion);
+      setRequestedSwitchMode(null);
       setStatusMessage(
         `Generated indicative quotation v${String(nextVersion)} (${snapshot.referenceCode}) from ${resolvedMode === 'phase11_segmented' ? 'Phase 11 Segmented & Tiered Programme' : 'Phase 10 Customised Package'}.`,
       );
@@ -241,6 +268,7 @@ export function useQuotation(
 
       setVersions((prev) => [...prev, record]);
       setSelectedVersionNumber(nextVersion);
+      setRequestedSwitchMode(null);
       setStatusMessage(
         preservePresentationEdits
           ? `Refreshed quotation to v${String(nextVersion)} with updated programme pricing while preserving your presentation copy.`
@@ -356,7 +384,10 @@ export function useQuotation(
     isViewingHistoricalVersion,
     isStale,
     staleReason,
+    pendingSourceSwitchMode,
     statusMessage,
+    requestSourceMode,
+    dismissSourceSwitchPrompt,
     generateQuotation,
     refreshQuotation,
     updatePresentation,

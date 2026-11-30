@@ -390,6 +390,57 @@ export function QuotationPage({
               </div>
             </div>
 
+            {/* Non-destructive source switch prompt when opened from a different phase */}
+            {quotation.pendingSourceSwitchMode && (
+              <div
+                role="status"
+                className="flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-950 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <p>
+                  You opened Quotation from{' '}
+                  <strong>
+                    {quotation.pendingSourceSwitchMode === 'phase11_segmented'
+                      ? 'Phase 11 Segmented & Tiered Programme'
+                      : 'Phase 10 Customised Package'}
+                  </strong>
+                  , while your latest snapshot (v{String(latestVersion?.version ?? 1)})
+                  uses{' '}
+                  <strong>
+                    {latestVersion?.snapshot.sourceMode === 'phase11_segmented'
+                      ? 'Phase 11 Segmented & Tiered'
+                      : 'Phase 10 Customised Package'}
+                  </strong>
+                  . Existing edits were preserved.
+                </p>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (quotation.pendingSourceSwitchMode) {
+                        quotation.refreshQuotation({
+                          preservePresentationEdits: true,
+                          sourceMode: quotation.pendingSourceSwitchMode,
+                        });
+                      }
+                    }}
+                    className="rounded-lg bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-900"
+                  >
+                    Generate v{String(quotation.versions.length + 1)} from{' '}
+                    {quotation.pendingSourceSwitchMode === 'phase11_segmented'
+                      ? 'Phase 11'
+                      : 'Phase 10'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={quotation.dismissSourceSwitchPrompt}
+                    className="rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-950 hover:bg-emerald-100"
+                  >
+                    Keep Current Source
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Stale Source Configuration Banner */}
             {quotation.isStale && quotation.staleReason && (
               <div

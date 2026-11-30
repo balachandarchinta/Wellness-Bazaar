@@ -202,6 +202,8 @@ export function App() {
     }
     if (!quotation.latestVersion) {
       quotation.generateQuotation('phase10_customised');
+    } else {
+      quotation.requestSourceMode('phase10_customised');
     }
     setActiveView('quotation');
   };
@@ -218,6 +220,8 @@ export function App() {
     }
     if (!quotation.latestVersion) {
       quotation.generateQuotation('phase11_segmented');
+    } else {
+      quotation.requestSourceMode('phase11_segmented');
     }
     setActiveView('quotation');
   };
