@@ -13,14 +13,11 @@ Wellness Bazaar is a corporate wellness programme curation prototype that helps 
 - [Our Solution](#our-solution)
 - [Key Features](#key-features)
 - [Application Workflow](#application-workflow)
-- [Screenshots](#screenshots)
 - [Target Users](#target-users)
 - [Technology Stack](#technology-stack)
-- [Architecture](#architecture)
 - [Development Phases](#development-phases)
 - [Run Locally](#run-locally)
 - [Run with Docker](#run-with-docker)
-- [Prototype Limitations](#prototype-limitations)
 - [Future Roadmap](#future-roadmap)
 - [Project Status](#project-status)
 
@@ -111,28 +108,6 @@ flowchart LR
 
 ---
 
-## Screenshots
-
-No static screenshots are currently committed to the repository. To add real application captures from a local or Docker run (`http://localhost:8080`), place PNG files under `docs/screenshots/` and replace the placeholders below:
-
-| Screen                                             | Suggested Path                                  | Status          |
-| -------------------------------------------------- | ----------------------------------------------- | --------------- |
-| Welcome Experience & Conversational Curator        | `docs/screenshots/01-welcome-curator.png`       | Pending capture |
-| Corporate Assessment & Wellness Needs Analysis     | `docs/screenshots/02-assessment-analysis.png`   | Pending capture |
-| Catalogue, Templates & Explainable Recommendations | `docs/screenshots/03-recommendations.png`       | Pending capture |
-| Package Comparison & Customisation Pricing         | `docs/screenshots/04-customisation-pricing.png` | Pending capture |
-| Workforce Segmentation & Benefit Tiers             | `docs/screenshots/05-segmentation-tiers.png`    | Pending capture |
-| 3-Page Indicative Corporate Quotation              | `docs/screenshots/06-indicative-quotation.png`  | Pending capture |
-
-```bash
-# Recommended workflow for adding verified screenshots:
-# 1. Start the container: docker compose up --build -d
-# 2. Capture desktop (1280x800) views at http://localhost:8080 into docs/screenshots/
-# 3. Replace the table above with standard Markdown image embeds: ![Caption](docs/screenshots/filename.png)
-```
-
----
-
 ## Target Users
 
 - **HR and People Leaders:** Define organisation-wide wellbeing priorities aligned to workforce demographics and retention goals.
@@ -155,69 +130,6 @@ No static screenshots are currently committed to the repository. To add real app
 | **Voice Support**     | Browser Web Speech API (optional)                                   | Client-side `SpeechRecognition` and `SpeechSynthesis` hooks with full keyboard/text fallback (`src/hooks/useVoiceInput.ts`, `src/hooks/useSpeechOutput.ts`)         |
 | **Testing & Quality** | Vitest 5, Testing Library, jsdom, ESLint 9 (`jsx-a11y`), Prettier 3 | 30 automated test suites (102 tests), strict type-checking, accessibility linting, and formatting checks                                                            |
 | **Container Runtime** | Docker + Docker Compose v2 + Nginx 1.27 Alpine                      | Multi-stage `node:22-alpine` build served by hardened Nginx ([Dockerfile](Dockerfile), [docker-compose.yml](docker-compose.yml), [nginx.conf](nginx.conf))          |
-
----
-
-## Architecture
-
-Wellness Bazaar uses a layered client-side architecture packaged into a static production container. All recommendation ranking, package composition, pricing calculations, workforce segmentation, and quotation generation are **100% deterministic TypeScript logic**—no live LLM or external backend service drives core decisions.
-
-```mermaid
-flowchart TB
-  subgraph Browser["Client Browser (Session-Only In-Memory State)"]
-    UI["Frontend UI Layer\nReact 19 + Tailwind CSS v4\nsrc/pages/ & src/components/"]
-    Hooks["Session State & Orchestration\nsrc/App.tsx & src/hooks/"]
-    Domain["Deterministic Application Logic\nsrc/domain/\nAnalysis · Scenarios · Scoring\nComparison · Pricing · Segmentation · Quotation"]
-    Data["Illustrative Reference Data\nsrc/data/\n22 Services · 6 Templates · Pricing Rules"]
-
-    UI <--> Hooks
-    Hooks --> Domain
-    Domain --> Data
-  end
-
-  subgraph Docker["Docker Production Runtime (docker-compose.yml)"]
-    Nginx["Nginx 1.27 Alpine (:8080 -> :80)\nSPA Fallback · Gzip · Security Headers\nGET /health Endpoint"]
-    Bundle["Compiled Static Assets\nBuilt via node:22-alpine (Vite 6)"]
-    Nginx --> Bundle
-  end
-
-  Docker -- "Serves static HTML, JS, CSS" --> Browser
-```
-
-### Repository Layout
-
-```text
-Wellness_Bazaar/
-├── docs/
-│   └── ENGINEERING_HARNESS.md   # Engineering workflow, coding, security & accessibility standards
-├── src/
-│   ├── components/              # Reusable accessible UI primitives & phase-specific components
-│   ├── config/                  # Safe runtime configuration with keyless defaults
-│   ├── data/                    # Illustrative catalogue, templates, scenarios & pricing data
-│   ├── domain/                  # Pure deterministic engines (analysis, scoring, pricing, segmentation, quotation)
-│   ├── hooks/                   # Session-scoped React state hooks per workflow phase
-│   ├── layouts/                 # Semantic AppLayout shell (header, desktop/mobile nav, main, footer)
-│   ├── pages/                   # Workspace pages covering Phases 1–12
-│   ├── tests/                   # 30 Vitest unit, domain, component & E2E release-readiness suites
-│   ├── types/                   # Shared TypeScript interfaces
-│   ├── utils/                   # Small pure helper utilities
-│   ├── App.tsx                  # Root workspace routing and cross-phase state orchestration
-│   ├── index.css                # Tailwind entrypoint, focus, motion & A4 print styles
-│   └── main.tsx                 # DOM mount entrypoint
-├── .dockerignore                # Excludes node_modules, dist, .git, local env & IDE files
-├── .env.example                 # Optional non-secret client display overrides
-├── Dockerfile                   # Multi-stage Node 22 build -> Nginx 1.27 Alpine static server
-├── docker-compose.yml           # Production container (:8080) & optional dev profile (:5173)
-├── nginx.conf                   # SPA routing, CSP/security headers, gzip & /health endpoint
-├── vite.config.ts               # Chunk splitting, dev/preview headers & Vitest configuration
-└── package.json
-```
-
-### Privacy & Security Posture
-
-- **Session-only memory:** Zero use of `localStorage`, `sessionStorage`, or cookies; refreshing the browser resets all session data cleanly.
-- **Zero external APIs or secrets:** Keyless startup with no third-party API calls, telemetry, or authentication dependencies.
-- **Hardened static serving:** Nginx and Vite responses configure `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `Permissions-Policy`.
 
 ---
 
@@ -319,20 +231,6 @@ docker compose --profile dev up --build web-dev
 
 - Serves the hot-reload Vite dev server at `http://localhost:5173`.
 - Shut down with `Ctrl+C` or `docker compose --profile dev down`.
-
----
-
-## Prototype Limitations
-
-Wellness Bazaar is an interactive product prototype designed for discovery, demonstration, and validation—not a production SaaS platform:
-
-- **Illustrative catalogue and programme data:** All 22 services, 6 templates, and 4 planning scenarios are curated sample data and do not represent live provider availability or contracted networks.
-- **Illustrative pricing only:** All INR figures in Phases 10–12 are non-binding planning estimates excluding GST, bespoke integrations, and vendor SLAs:
-  > _"These are illustrative programme estimates based on assumptions and indicative rates. They are not vendor quotations or confirmed commercial pricing."_
-- **Deterministic logic (no live LLM):** Needs analysis, recommendation scoring, package comparison, pricing, and conversational replies are powered by deterministic client-side TypeScript rules; live AI orchestration is future scope.
-- **No persistence or multi-user backend:** State lives in browser session memory only (`0` database tables, `0` authentication, `0` saved URLs or server-side PDF rendering).
-- **No live vendor fulfilment or enterprise integrations:** Does not connect to HRIS/payroll platforms, insurer APIs, procurement systems, or payment gateways.
-- **No clinical or individual PII processing:** Operates strictly on aggregate corporate workforce parameters, not employee medical records or clinical risk scoring.
 
 ---
 
