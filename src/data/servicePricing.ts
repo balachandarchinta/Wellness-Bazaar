@@ -1,0 +1,411 @@
+import type { ServicePricingRule } from '../types/pricing';
+
+export const PRICING_ESTIMATE_DISCLAIMER =
+  'These are illustrative programme estimates based on assumptions and indicative rates. They are not vendor quotations or confirmed commercial pricing.';
+
+/**
+ * Internally consistent illustrative pricing dataset aligned with Phase 6
+ * Catalogue indicative INR ranges. Services lacking a defensible unit rate
+ * (custom workplace workshops and on-site health camps) are explicitly marked
+ * `unpriced` and disclosed transparently.
+ */
+export const SERVICE_PRICING_RULES: readonly ServicePricingRule[] = [
+  // A. Primary Care
+  {
+    serviceId: 'cat-pc-gp-teleconsult',
+    pricingStatus: 'priced',
+    unit: 'per_employee_per_year',
+    unitLabel: 'per employee / year',
+    indicativeRateInr: 550,
+    phase6RangeReference: '₹350 – ₹750',
+    recurrenceType: 'annual_recurring',
+    defaultParticipationPercent: 100,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses midpoint ₹550/employee/year from the Phase 6 illustrative range (₹350 – ₹750).',
+      'Assumes enterprise-wide PEPM/annual licence covering eligible headcount; pro-rated linearly for durations under 12 months.',
+    ],
+  },
+  {
+    serviceId: 'cat-pc-specialist-teleconsult',
+    pricingStatus: 'priced',
+    unit: 'per_employee_per_year',
+    unitLabel: 'per employee / year',
+    indicativeRateInr: 1000,
+    phase6RangeReference: '₹600 – ₹1,400',
+    recurrenceType: 'annual_recurring',
+    defaultParticipationPercent: 100,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses midpoint ₹1,000/employee/year from the Phase 6 illustrative range (₹600 – ₹1,400).',
+      'Assumes pooled annual virtual specialist access across eligible population.',
+    ],
+  },
+  {
+    serviceId: 'cat-pc-inclinic-consult',
+    pricingStatus: 'priced',
+    unit: 'per_employee_per_year',
+    unitLabel: 'per employee / year',
+    indicativeRateInr: 1600,
+    phase6RangeReference: '₹1,000 – ₹2,200',
+    recurrenceType: 'annual_recurring',
+    defaultParticipationPercent: 60,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses midpoint ₹1,600/employee/year from the Phase 6 illustrative range (₹1,000 – ₹2,200).',
+      'Defaults to 60% covered/serviceable urban headcount; adjust coverage percentage to match city footprint.',
+    ],
+  },
+
+  // B. Diagnostics
+  {
+    serviceId: 'cat-diag-annual-checkup',
+    pricingStatus: 'priced',
+    unit: 'per_participant_one_time',
+    unitLabel: 'per completed check-up',
+    indicativeRateInr: 1650,
+    phase6RangeReference: '₹900 – ₹2,400',
+    recurrenceType: 'utilisation_based',
+    defaultParticipationPercent: 45,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses midpoint ₹1,650/completed check-up from the Phase 6 illustrative range (₹900 – ₹2,400).',
+      'Assumes 45% illustrative voluntary employee redemption once during the programme cycle (billed on completion, not multiplied by months).',
+    ],
+  },
+  {
+    serviceId: 'cat-diag-lab-home',
+    pricingStatus: 'priced',
+    unit: 'per_employee_per_year',
+    unitLabel: 'annual allowance / participating employee',
+    indicativeRateInr: 1650,
+    phase6RangeReference: '₹800 – ₹2,500',
+    recurrenceType: 'utilisation_based',
+    defaultParticipationPercent: 35,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses midpoint ₹1,650/year allowance from the Phase 6 illustrative range (₹800 – ₹2,500).',
+      'Assumes 35% illustrative annual utilisation of prescribed lab allowance across eligible employees.',
+    ],
+  },
+  {
+    serviceId: 'cat-diag-centre-screening',
+    pricingStatus: 'priced',
+    unit: 'per_participant_one_time',
+    unitLabel: 'per completed package',
+    indicativeRateInr: 3350,
+    phase6RangeReference: '₹2,200 – ₹4,500',
+    recurrenceType: 'utilisation_based',
+    defaultParticipationPercent: 30,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses midpoint ₹3,350/completed package from the Phase 6 illustrative range (₹2,200 – ₹4,500).',
+      'Assumes 30% eligible cohort participation (e.g. Metro/Tier-1 or senior age bands), once per cycle.',
+    ],
+  },
+
+  // C. OPD Services
+  {
+    serviceId: 'cat-opd-consult-pharmacy',
+    pricingStatus: 'priced',
+    unit: 'per_employee_per_year',
+    unitLabel: 'annual wallet / utilising employee',
+    indicativeRateInr: 5000,
+    phase6RangeReference: '₹3,000 – ₹10,000',
+    recurrenceType: 'utilisation_based',
+    defaultParticipationPercent: 60,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses conservative ₹5,000/employee/year illustrative wallet cap within the Phase 6 range (₹3,000 – ₹10,000).',
+      'Defaults to 60% illustrative utilisation/funding factor; excludes GST and administrative fees.',
+    ],
+  },
+  {
+    serviceId: 'cat-opd-dental-vision',
+    pricingStatus: 'priced',
+    unit: 'per_employee_per_year',
+    unitLabel: 'annual sub-limit / utilising employee',
+    indicativeRateInr: 2500,
+    phase6RangeReference: '₹1,500 – ₹4,000',
+    recurrenceType: 'utilisation_based',
+    defaultParticipationPercent: 35,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses ₹2,500/employee/year illustrative sub-limit within the Phase 6 range (₹1,500 – ₹4,000).',
+      'Assumes 35% illustrative annual claim uptake across eligible employees.',
+    ],
+  },
+  {
+    serviceId: 'cat-opd-physio-procedures',
+    pricingStatus: 'priced',
+    unit: 'per_employee_per_year',
+    unitLabel: 'annual allocation / utilising employee',
+    indicativeRateInr: 2200,
+    phase6RangeReference: '₹1,200 – ₹3,500',
+    recurrenceType: 'utilisation_based',
+    defaultParticipationPercent: 20,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses ₹2,200/employee/year illustrative allocation within the Phase 6 range (₹1,200 – ₹3,500).',
+      'Assumes 20% illustrative annual utilisation for physiotherapy and minor OPD care.',
+    ],
+  },
+  {
+    serviceId: 'cat-opd-vaccination',
+    pricingStatus: 'priced',
+    unit: 'per_participant_one_time',
+    unitLabel: 'per administered dose',
+    indicativeRateInr: 1150,
+    phase6RangeReference: '₹700 – ₹1,600',
+    recurrenceType: 'one_time',
+    defaultParticipationPercent: 40,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses midpoint ₹1,150/dose from the Phase 6 illustrative range (₹700 – ₹1,600).',
+      'Assumes 40% voluntary participation in one seasonal vaccination drive during the programme.',
+    ],
+  },
+
+  // D. Mental Wellness
+  {
+    serviceId: 'cat-mw-eap-counselling',
+    pricingStatus: 'priced',
+    unit: 'per_employee_per_year',
+    unitLabel: 'per employee / year',
+    indicativeRateInr: 600,
+    phase6RangeReference: '₹300 – ₹900',
+    recurrenceType: 'annual_recurring',
+    defaultParticipationPercent: 100,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses midpoint ₹600/employee/year from the Phase 6 illustrative pooled EAP range (₹300 – ₹900).',
+      'Covers 100% of eligible workforce with confidential helpline and pooled counselling access.',
+    ],
+  },
+  {
+    serviceId: 'cat-mw-resilience-sessions',
+    pricingStatus: 'unpriced',
+    unitLabel: 'Custom-scoped workshop series',
+    recurrenceType: 'unpriced',
+    defaultParticipationPercent: 100,
+    defaultQuantity: 4,
+    supportsParticipationConfig: false,
+    supportsQuantityConfig: true,
+    assumptions: [
+      'No indicative rate is defined in the Phase 6 Catalogue because facilitator fees vary by batch size, leadership track, and virtual vs. on-site delivery.',
+    ],
+    unpricedReason:
+      'Custom-scoped group workshops; confirm session count and facilitator format with providers before budgeting.',
+  },
+
+  // E. Nutrition & Lifestyle
+  {
+    serviceId: 'cat-nl-nutrition-coaching',
+    pricingStatus: 'priced',
+    unit: 'per_participant_per_cycle',
+    unitLabel: 'per enrolled participant / year',
+    indicativeRateInr: 1050,
+    phase6RangeReference: '₹600 – ₹1,500',
+    recurrenceType: 'utilisation_based',
+    cycleMonths: 12,
+    defaultParticipationPercent: 25,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses midpoint ₹1,050/enrolled participant from the Phase 6 illustrative range (₹600 – ₹1,500).',
+      'Assumes 25% voluntary employee enrolment, scaled linearly across programme duration.',
+    ],
+  },
+  {
+    serviceId: 'cat-nl-weight-lifestyle',
+    pricingStatus: 'priced',
+    unit: 'per_participant_per_cycle',
+    unitLabel: 'per enrolled participant / 6 months',
+    indicativeRateInr: 2500,
+    phase6RangeReference: '₹1,500 – ₹3,500',
+    recurrenceType: 'utilisation_based',
+    cycleMonths: 6,
+    defaultParticipationPercent: 15,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses midpoint ₹2,500/participant per 6-month cohort from the Phase 6 illustrative range (₹1,500 – ₹3,500).',
+      'Assumes 15% voluntary opt-in cohort participation.',
+    ],
+  },
+
+  // F. Fitness
+  {
+    serviceId: 'cat-fit-gym-membership',
+    pricingStatus: 'priced',
+    unit: 'per_employee_per_month',
+    unitLabel: 'per enrolled employee / month',
+    indicativeRateInr: 600,
+    phase6RangeReference: '₹4,000 – ₹10,000 / year',
+    recurrenceType: 'monthly_recurring',
+    defaultParticipationPercent: 20,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses ₹600/enrolled employee/month (₹7,200/year, aligned with the ₹4,000 – ₹10,000 Phase 6 illustrative annual range).',
+      'Assumes 20% voluntary opt-in membership enrolment across eligible urban employees.',
+    ],
+  },
+  {
+    serviceId: 'cat-fit-digital-workouts',
+    pricingStatus: 'priced',
+    unit: 'per_employee_per_year',
+    unitLabel: 'per employee / year',
+    indicativeRateInr: 800,
+    phase6RangeReference: '₹400 – ₹1,200',
+    recurrenceType: 'annual_recurring',
+    defaultParticipationPercent: 100,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses midpoint ₹800/employee/year from the Phase 6 illustrative digital fitness range (₹400 – ₹1,200).',
+      'Assumes universal digital licence across eligible workforce.',
+    ],
+  },
+
+  // G. Digital Wellness
+  {
+    serviceId: 'cat-dw-habit-platform',
+    pricingStatus: 'priced',
+    unit: 'per_employee_per_year',
+    unitLabel: 'per employee / year',
+    indicativeRateInr: 550,
+    phase6RangeReference: '₹300 – ₹800',
+    recurrenceType: 'annual_recurring',
+    defaultParticipationPercent: 100,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses midpoint ₹550/employee/year from the Phase 6 illustrative SaaS range (₹300 – ₹800).',
+      'Covers 100% of eligible employees with continuous digital platform access.',
+    ],
+  },
+  {
+    serviceId: 'cat-dw-meditation-sleep',
+    pricingStatus: 'priced',
+    unit: 'per_employee_per_year',
+    unitLabel: 'per employee / year',
+    indicativeRateInr: 450,
+    phase6RangeReference: '₹250 – ₹650',
+    recurrenceType: 'annual_recurring',
+    defaultParticipationPercent: 100,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses midpoint ₹450/employee/year from the Phase 6 illustrative digital licence range (₹250 – ₹650).',
+      'Assumes enterprise-wide mobile access across eligible workforce.',
+    ],
+  },
+
+  // H. Chronic Care & Condition Management
+  {
+    serviceId: 'cat-cc-diabetes-hypertension',
+    pricingStatus: 'priced',
+    unit: 'per_participant_per_cycle',
+    unitLabel: 'per enrolled participant / year',
+    indicativeRateInr: 4000,
+    phase6RangeReference: '₹2,500 – ₹5,500',
+    recurrenceType: 'utilisation_based',
+    cycleMonths: 12,
+    defaultParticipationPercent: 15,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses midpoint ₹4,000/enrolled participant/year from the Phase 6 illustrative range (₹2,500 – ₹5,500).',
+      'Assumes 15% illustrative voluntary self-enrolment (non-clinical budgeting placeholder only; never implies workforce disease prevalence).',
+    ],
+  },
+  {
+    serviceId: 'cat-cc-elder-care',
+    pricingStatus: 'priced',
+    unit: 'per_participant_per_cycle',
+    unitLabel: 'per enrolled parent / year',
+    indicativeRateInr: 3400,
+    phase6RangeReference: '₹2,000 – ₹4,800',
+    recurrenceType: 'utilisation_based',
+    cycleMonths: 12,
+    defaultParticipationPercent: 10,
+    defaultQuantity: 1,
+    supportsParticipationConfig: true,
+    supportsQuantityConfig: false,
+    assumptions: [
+      'Uses midpoint ₹3,400/enrolled parent/year from the Phase 6 illustrative range (₹2,000 – ₹4,800).',
+      'Assumes 10% illustrative opt-in enrolment ratio relative to eligible employee count.',
+    ],
+  },
+
+  // I. Preventive & Workplace Wellness
+  {
+    serviceId: 'cat-pw-onsite-health-camp',
+    pricingStatus: 'unpriced',
+    unitLabel: 'Custom-scoped on-site event',
+    recurrenceType: 'unpriced',
+    defaultParticipationPercent: 100,
+    defaultQuantity: 1,
+    supportsParticipationConfig: false,
+    supportsQuantityConfig: true,
+    assumptions: [
+      'Intentionally unpriced in Phase 6 and Phase 10 because on-site camp costs depend on participating office count, clinical test menu, and site logistics.',
+    ],
+    unpricedReason:
+      'Custom-scoped physical office health camp; requires site count and screening menu before quoting.',
+  },
+  {
+    serviceId: 'cat-pw-awareness-webinars',
+    pricingStatus: 'priced',
+    unit: 'per_event',
+    unitLabel: 'per live webinar',
+    indicativeRateInr: 30000,
+    phase6RangeReference: '₹15,000 – ₹45,000',
+    recurrenceType: 'one_time',
+    defaultParticipationPercent: 100,
+    defaultQuantity: 4,
+    supportsParticipationConfig: false,
+    supportsQuantityConfig: true,
+    assumptions: [
+      'Uses midpoint ₹30,000/live webinar from the Phase 6 illustrative range (₹15,000 – ₹45,000).',
+      'Organisation-level event fee independent of workforce size; defaults to 4 quarterly sessions (configurable).',
+    ],
+  },
+];
+
+export function getServicePricingRule(
+  serviceId: string,
+  rules: readonly ServicePricingRule[] = SERVICE_PRICING_RULES,
+): ServicePricingRule | undefined {
+  return rules.find((rule) => rule.serviceId === serviceId);
+}

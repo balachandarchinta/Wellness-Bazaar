@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { AssessmentProgressStatus } from './components/conversation/CuratorSidebar';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { getAppConfig } from './config/env';
@@ -7,6 +7,7 @@ import { useAnalysis } from './hooks/useAnalysis';
 import { useAssessment } from './hooks/useAssessment';
 import { useCatalogue } from './hooks/useCatalogue';
 import { useComparison } from './hooks/useComparison';
+import { useCustomisation } from './hooks/useCustomisation';
 import { useRecommendations } from './hooks/useRecommendations';
 import { useScenarios } from './hooks/useScenarios';
 import { useTemplates } from './hooks/useTemplates';
@@ -16,6 +17,7 @@ import { AssessmentPage } from './pages/AssessmentPage';
 import { CataloguePage } from './pages/CataloguePage';
 import { ComparisonPage } from './pages/ComparisonPage';
 import { CuratorPage } from './pages/CuratorPage';
+import { CustomisationPage } from './pages/CustomisationPage';
 import { HomePage } from './pages/HomePage';
 import { RecommendationsPage } from './pages/RecommendationsPage';
 import { ScenariosPage } from './pages/ScenariosPage';
@@ -37,6 +39,21 @@ export function App() {
     analysis.isProfileConfirmed,
   );
   const comparison = useComparison(recommendations.result);
+  const preferredRecommendation = useMemo(() => {
+    if (!recommendations.result || !comparison.preferredTemplateId) {
+      return null;
+    }
+    return (
+      recommendations.result.recommendations.find(
+        (item) => item.templateId === comparison.preferredTemplateId,
+      ) ?? null
+    );
+  }, [recommendations.result, comparison.preferredTemplateId]);
+  const customisation = useCustomisation(
+    preferredRecommendation,
+    assessment.data,
+    recommendations.result?.contextFingerprint ?? null,
+  );
 
   useEffect(() => {
     if (
@@ -47,7 +64,8 @@ export function App() {
       activeView === 'catalogue' ||
       activeView === 'templates' ||
       activeView === 'recommendations' ||
-      activeView === 'comparison'
+      activeView === 'comparison' ||
+      activeView === 'customisation'
     ) {
       window.scrollTo({ top: 0, behavior: 'auto' });
       document.getElementById('main-content')?.focus({ preventScroll: true });
@@ -126,6 +144,19 @@ export function App() {
     setActiveView('comparison');
   };
 
+  const handleOpenCustomisation = () => {
+    if (
+      !assessment.isConfirmed ||
+      !analysis.isProfileConfirmed ||
+      !analysis.profile ||
+      !recommendations.result
+    ) {
+      setActiveView(assessment.isConfirmed ? 'analysis' : 'assessment');
+      return;
+    }
+    setActiveView('customisation');
+  };
+
   const handleEditAssessmentFromAnalysis = () => {
     assessment.reopenForEditing();
     setActiveView('assessment');
@@ -156,11 +187,25 @@ export function App() {
         onStartCurating={handleStartCurating}
         onNavigateWelcome={handleNavigateWelcome}
       >
-        {activeView === 'comparison' &&
+        {activeView === 'customisation' &&
         assessment.isConfirmed &&
         analysis.isProfileConfirmed &&
         analysis.profile &&
         recommendations.result ? (
+          <CustomisationPage
+            appName={config.appName}
+            assessmentData={assessment.data}
+            profile={analysis.profile}
+            customisation={customisation}
+            onBackToComparison={handleOpenComparison}
+            onBackToRecommendations={handleOpenRecommendations}
+            onBackToAnalysis={handleOpenAnalysis}
+          />
+        ) : activeView === 'comparison' &&
+          assessment.isConfirmed &&
+          analysis.isProfileConfirmed &&
+          analysis.profile &&
+          recommendations.result ? (
           <ComparisonPage
             appName={config.appName}
             assessmentData={assessment.data}
@@ -170,6 +215,7 @@ export function App() {
             onBackToRecommendations={handleOpenRecommendations}
             onBackToTemplates={handleOpenTemplates}
             onBackToAnalysis={handleOpenAnalysis}
+            onOpenCustomisation={handleOpenCustomisation}
           />
         ) : activeView === 'recommendations' &&
           assessment.isConfirmed &&

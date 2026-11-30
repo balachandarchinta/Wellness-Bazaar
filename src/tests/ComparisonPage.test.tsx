@@ -84,7 +84,7 @@ describe('Phase 9 Package Comparison workspace, selection limits, and context re
       screen.getByRole('heading', { level: 1, name: 'Package Comparison' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Helios Systems')).toBeInTheDocument();
-    expect(screen.getByText('Coming in Phase 10')).toBeInTheDocument();
+    expect(screen.getByText('Step 09 · Ready')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Where Programmes Meaningfully Differ' }),
     ).toBeInTheDocument();

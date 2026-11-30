@@ -12,6 +12,9 @@ export default defineConfig({
           if (id.includes('node_modules')) {
             return 'vendor';
           }
+          if (id.includes('/src/data/') || id.includes('\\src\\data\\')) {
+            return 'domain-data';
+          }
           return undefined;
         },
       },
