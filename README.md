@@ -55,7 +55,8 @@ Wellness_Bazaar/
 │   ├── App.tsx                  # Root workspace routing and cross-phase state orchestration
 │   ├── index.css                # Tailwind entrypoint, focus, motion & A4 print stylesheet
 │   └── main.tsx                 # DOM mount entrypoint
-├── Dockerfile                   # Multi-stage Node 20 build -> Nginx Alpine static server
+├── .dockerignore                # Excludes node_modules, dist, .git, local env & IDE files
+├── Dockerfile                   # Multi-stage Node 22 build -> Nginx 1.27 Alpine static server
 ├── docker-compose.yml           # Production static container (:8080) & dev profile (:5173)
 ├── nginx.conf                   # SPA routing, CSP/security headers, gzip & /health endpoint
 ├── vite.config.ts               # Build chunking, dev/preview headers & Vitest config
@@ -98,27 +99,49 @@ The application runs locally at `http://localhost:5173` with **zero `.env` files
 
 ## Docker & Nginx Deployment
 
-No `.env` files, secrets, or backend databases are required.
+No `.env` files, secrets, API keys, or backend databases are required. All Docker deployment files (`Dockerfile`, `docker-compose.yml`, `.dockerignore`, and `nginx.conf`) are included in the repository root.
 
-### Static Production Container
+### Prerequisites
+
+- **Docker Engine** or **Docker Desktop** running locally (`docker --version`, `docker info`)
+- **Docker Compose v2** (`docker compose version`)
+
+### Build the Production Image
 
 ```bash
-docker compose up --build
+docker compose build
 ```
 
-- Builds the static bundle using Node 20 Alpine and serves `dist/` via `nginx:1.27-alpine` on `http://localhost:8080`.
-- Exposes a container health check at `http://localhost:8080/health`.
-- Configures SPA fallback routing (`try_files $uri $uri/ /index.html`), gzip compression, immutable asset caching, and security headers (`Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) across HTML, `/assets/`, and `/health`.
+Builds the static application bundle using a multi-stage `node:22-alpine` build stage and packages `dist/` into an `nginx:1.27-alpine` runtime image with SPA fallback routing (`try_files $uri $uri/ /index.html`), gzip compression, immutable asset caching, and hardened security headers (`Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) across `/`, `/assets/`, and `/health`.
 
-### Hot-Reload Development Container
+### Start the Production Container
+
+```bash
+docker compose up --build -d
+```
+
+- **Application URL:** `http://localhost:8080`
+- **Health-check endpoint:** `GET http://localhost:8080/health` (returns `200 OK` with body `ok`; Docker container health status can be inspected via `docker compose ps`)
+- **Container logs:** `docker compose logs -f web`
+
+### Stop & Shut Down Containers
+
+```bash
+# Stop the running container cleanly (preserves built image)
+docker compose stop
+
+# Stop and remove the container and default Compose network
+docker compose down
+```
+
+### Optional Hot-Reload Development Container
 
 ```bash
 docker compose --profile dev up --build web-dev
 ```
 
-- Serves the Vite dev server at `http://localhost:5173`.
-
-> **Note:** Running containers requires Docker Engine / Docker Desktop to be installed on the host machine.
+- Serves the Vite development server at `http://localhost:5173`.
+- Stop with `Ctrl+C` or `docker compose --profile dev down`.
 
 ---
 
