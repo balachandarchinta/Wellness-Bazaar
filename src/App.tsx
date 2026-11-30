@@ -10,6 +10,7 @@ import { useComparison } from './hooks/useComparison';
 import { useCustomisation } from './hooks/useCustomisation';
 import { useRecommendations } from './hooks/useRecommendations';
 import { useScenarios } from './hooks/useScenarios';
+import { useSegmentation } from './hooks/useSegmentation';
 import { useTemplates } from './hooks/useTemplates';
 import { AppLayout, type AppView } from './layouts/AppLayout';
 import { AnalysisPage } from './pages/AnalysisPage';
@@ -21,6 +22,7 @@ import { CustomisationPage } from './pages/CustomisationPage';
 import { HomePage } from './pages/HomePage';
 import { RecommendationsPage } from './pages/RecommendationsPage';
 import { ScenariosPage } from './pages/ScenariosPage';
+import { SegmentationPage } from './pages/SegmentationPage';
 import { TemplatesPage } from './pages/TemplatesPage';
 
 export function App() {
@@ -54,6 +56,12 @@ export function App() {
     assessment.data,
     recommendations.result?.contextFingerprint ?? null,
   );
+  const segmentation = useSegmentation(
+    preferredRecommendation,
+    customisation.customisedState,
+    customisation.baselinePricing,
+    customisation.customisedPricing,
+  );
 
   useEffect(() => {
     if (
@@ -65,7 +73,8 @@ export function App() {
       activeView === 'templates' ||
       activeView === 'recommendations' ||
       activeView === 'comparison' ||
-      activeView === 'customisation'
+      activeView === 'customisation' ||
+      activeView === 'segmentation'
     ) {
       window.scrollTo({ top: 0, behavior: 'auto' });
       document.getElementById('main-content')?.focus({ preventScroll: true });
@@ -157,6 +166,19 @@ export function App() {
     setActiveView('customisation');
   };
 
+  const handleOpenSegmentation = () => {
+    if (
+      !assessment.isConfirmed ||
+      !analysis.isProfileConfirmed ||
+      !analysis.profile ||
+      !recommendations.result
+    ) {
+      setActiveView(assessment.isConfirmed ? 'analysis' : 'assessment');
+      return;
+    }
+    setActiveView('segmentation');
+  };
+
   const handleEditAssessmentFromAnalysis = () => {
     assessment.reopenForEditing();
     setActiveView('assessment');
@@ -187,11 +209,25 @@ export function App() {
         onStartCurating={handleStartCurating}
         onNavigateWelcome={handleNavigateWelcome}
       >
-        {activeView === 'customisation' &&
+        {activeView === 'segmentation' &&
         assessment.isConfirmed &&
         analysis.isProfileConfirmed &&
         analysis.profile &&
         recommendations.result ? (
+          <SegmentationPage
+            appName={config.appName}
+            assessmentData={assessment.data}
+            profile={analysis.profile}
+            segmentation={segmentation}
+            onBackToCustomisation={handleOpenCustomisation}
+            onBackToComparison={handleOpenComparison}
+            onBackToAnalysis={handleOpenAnalysis}
+          />
+        ) : activeView === 'customisation' &&
+          assessment.isConfirmed &&
+          analysis.isProfileConfirmed &&
+          analysis.profile &&
+          recommendations.result ? (
           <CustomisationPage
             appName={config.appName}
             assessmentData={assessment.data}
@@ -200,6 +236,7 @@ export function App() {
             onBackToComparison={handleOpenComparison}
             onBackToRecommendations={handleOpenRecommendations}
             onBackToAnalysis={handleOpenAnalysis}
+            onOpenSegmentation={handleOpenSegmentation}
           />
         ) : activeView === 'comparison' &&
           assessment.isConfirmed &&

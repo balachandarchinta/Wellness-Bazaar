@@ -5,7 +5,7 @@ import { ServiceDetailModal } from '../components/catalogue/ServiceDetailModal';
 import { CustomisationServiceList } from '../components/customisation/CustomisationServiceList';
 import { OriginalVsCustomisedDiff } from '../components/customisation/OriginalVsCustomisedDiff';
 import { PricingSummaryPanel } from '../components/customisation/PricingSummaryPanel';
-import { ArrowLeftIcon, CheckIcon, ResetIcon } from '../components/Icons';
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, ResetIcon } from '../components/Icons';
 import { StatusBadge } from '../components/StatusBadge';
 import { buildCatalogueContextSnapshot } from '../domain/catalogue/catalogueEngine';
 import {
@@ -27,6 +27,7 @@ interface CustomisationPageProps {
   readonly onBackToComparison: () => void;
   readonly onBackToRecommendations: () => void;
   readonly onBackToAnalysis: () => void;
+  readonly onOpenSegmentation?: () => void;
 }
 
 const PHASE10_JOURNEY_STEPS = [
@@ -50,6 +51,7 @@ export function CustomisationPage({
   onBackToComparison,
   onBackToRecommendations,
   onBackToAnalysis,
+  onOpenSegmentation,
 }: CustomisationPageProps) {
   const contextSnapshot = useMemo(
     () => buildCatalogueContextSnapshot(assessmentData, profile),
@@ -346,19 +348,32 @@ export function CustomisationPage({
             </div>
           </div>
 
-          {/* Phase 11 / 12 Placeholder */}
-          <Card as="section" className="border-slate-200 bg-slate-50 p-6">
+          {/* Phase 11 Handoff Card */}
+          <Card as="section" className="border-emerald-200 bg-emerald-50/40 p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold text-slate-950">
-                Next Stages: Segmented Offerings &amp; Indicative Quotation
+                Next Stage: Workforce Segmentation &amp; Tiered Offerings
               </h2>
-              <StatusBadge label="Coming in Phases 11–12" tone="slate" />
+              <StatusBadge label="Step 10 · Ready" tone="emerald" />
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-slate-700">
-              In upcoming phases, you will be able to configure workforce-segmented tiers
-              and generate structured indicative quotation summaries from this customised
-              package. No commercial quotation or vendor booking is generated in Phase 10.
-            </p>
+            <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <p className="max-w-2xl text-sm leading-relaxed text-slate-700">
+                Allocate your workforce into custom cohorts (such as office, field,
+                management, or voluntary groups), tailor benefit tiers (Essential,
+                Enhanced, Comprehensive, or custom), and inspect consolidated corporate
+                estimates without modifying this Phase 10 baseline.
+              </p>
+              {onOpenSegmentation && (
+                <button
+                  type="button"
+                  onClick={onOpenSegmentation}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-900"
+                >
+                  <span>Configure Workforce Segments &amp; Tiers</span>
+                  <ArrowRightIcon className="h-4 w-4" />
+                </button>
+              )}
+            </div>
           </Card>
         </>
       )}

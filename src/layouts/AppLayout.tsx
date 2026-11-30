@@ -16,7 +16,8 @@ export type AppView =
   | 'templates'
   | 'recommendations'
   | 'comparison'
-  | 'customisation';
+  | 'customisation'
+  | 'segmentation';
 
 interface AppLayoutProps {
   readonly appName: string;

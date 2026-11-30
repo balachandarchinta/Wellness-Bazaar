@@ -15,6 +15,9 @@ export default defineConfig({
           if (id.includes('/src/data/') || id.includes('\\src\\data\\')) {
             return 'domain-data';
           }
+          if (id.includes('/src/domain/') || id.includes('\\src\\domain\\')) {
+            return 'domain-engine';
+          }
           return undefined;
         },
       },
@@ -43,5 +46,6 @@ export default defineConfig({
     setupFiles: ['./src/tests/setup.ts'],
     css: true,
     include: ['src/tests/**/*.test.{ts,tsx}'],
+    maxWorkers: 2,
   },
 });
