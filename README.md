@@ -2,6 +2,8 @@
 
 > **Curate a healthier workforce. Build a wellness programme that fits.**
 
+**Live Demo:** https://wellness-bazaar-816331510983.asia-south1.run.app
+
 Wellness Bazaar is a corporate wellness programme curation prototype that helps organisations move from fragmented, ad-hoc wellness offerings to structured, workforce-aware, and budget-aligned programmes.
 
 ---
