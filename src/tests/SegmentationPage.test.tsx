@@ -78,7 +78,7 @@ describe('Phase 11 Workforce Segmentation & Tiered Offerings workspace', () => {
     expect(screen.getByText('Apex Global Corp')).toBeInTheDocument();
     expect(screen.getByText('100% Workforce Allocated')).toBeInTheDocument();
     expect(screen.getByText(PRICING_ESTIMATE_DISCLAIMER)).toBeInTheDocument();
-    expect(screen.getByText('Coming in Phase 12')).toBeInTheDocument();
+    expect(screen.getByText('Step 11 · Ready')).toBeInTheDocument();
 
     // 1. Add a custom workforce segment -> triggers over-allocation error (500 + 25 = 525 > 500)
     await user.type(

@@ -28,6 +28,7 @@ interface CustomisationPageProps {
   readonly onBackToRecommendations: () => void;
   readonly onBackToAnalysis: () => void;
   readonly onOpenSegmentation?: () => void;
+  readonly onGenerateQuotation?: () => void;
 }
 
 const PHASE10_JOURNEY_STEPS = [
@@ -52,6 +53,7 @@ export function CustomisationPage({
   onBackToRecommendations,
   onBackToAnalysis,
   onOpenSegmentation,
+  onGenerateQuotation,
 }: CustomisationPageProps) {
   const contextSnapshot = useMemo(
     () => buildCatalogueContextSnapshot(assessmentData, profile),
@@ -363,16 +365,28 @@ export function CustomisationPage({
                 Enhanced, Comprehensive, or custom), and inspect consolidated corporate
                 estimates without modifying this Phase 10 baseline.
               </p>
-              {onOpenSegmentation && (
-                <button
-                  type="button"
-                  onClick={onOpenSegmentation}
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-900"
-                >
-                  <span>Configure Workforce Segments &amp; Tiers</span>
-                  <ArrowRightIcon className="h-4 w-4" />
-                </button>
-              )}
+              <div className="flex shrink-0 flex-wrap gap-2.5">
+                {onOpenSegmentation && (
+                  <button
+                    type="button"
+                    onClick={onOpenSegmentation}
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-900"
+                  >
+                    <span>Configure Workforce Segments &amp; Tiers</span>
+                    <ArrowRightIcon className="h-4 w-4" />
+                  </button>
+                )}
+                {onGenerateQuotation && (
+                  <button
+                    type="button"
+                    onClick={onGenerateQuotation}
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-800 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-950 shadow-2xs transition-colors hover:bg-emerald-50"
+                  >
+                    <span>Generate Indicative Quotation</span>
+                    <ArrowRightIcon className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
             </div>
           </Card>
         </>

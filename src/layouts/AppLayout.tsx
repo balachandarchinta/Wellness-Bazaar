@@ -17,7 +17,8 @@ export type AppView =
   | 'recommendations'
   | 'comparison'
   | 'customisation'
-  | 'segmentation';
+  | 'segmentation'
+  | 'quotation';
 
 interface AppLayoutProps {
   readonly appName: string;
@@ -84,10 +85,12 @@ export function AppLayout({
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      <SkipLink />
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 print:block print:min-h-0 print:bg-white">
+      <div className="print:hidden">
+        <SkipLink />
+      </div>
 
-      <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-xs">
+      <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-xs print:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <a
             href="#hero"
@@ -213,7 +216,7 @@ export function AppLayout({
         {children}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
+      <footer className="border-t border-slate-200 bg-white print:hidden">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <BrandMark className="h-8 w-8" />

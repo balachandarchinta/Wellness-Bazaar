@@ -8,6 +8,7 @@ import { useAssessment } from './hooks/useAssessment';
 import { useCatalogue } from './hooks/useCatalogue';
 import { useComparison } from './hooks/useComparison';
 import { useCustomisation } from './hooks/useCustomisation';
+import { useQuotation } from './hooks/useQuotation';
 import { useRecommendations } from './hooks/useRecommendations';
 import { useScenarios } from './hooks/useScenarios';
 import { useSegmentation } from './hooks/useSegmentation';
@@ -20,6 +21,7 @@ import { ComparisonPage } from './pages/ComparisonPage';
 import { CuratorPage } from './pages/CuratorPage';
 import { CustomisationPage } from './pages/CustomisationPage';
 import { HomePage } from './pages/HomePage';
+import { QuotationPage } from './pages/QuotationPage';
 import { RecommendationsPage } from './pages/RecommendationsPage';
 import { ScenariosPage } from './pages/ScenariosPage';
 import { SegmentationPage } from './pages/SegmentationPage';
@@ -62,6 +64,14 @@ export function App() {
     customisation.baselinePricing,
     customisation.customisedPricing,
   );
+  const quotation = useQuotation(
+    assessment.data,
+    preferredRecommendation,
+    customisation.customisedState,
+    customisation.customisedPricing,
+    segmentation.state,
+    segmentation.consolidated,
+  );
 
   useEffect(() => {
     if (
@@ -74,7 +84,8 @@ export function App() {
       activeView === 'recommendations' ||
       activeView === 'comparison' ||
       activeView === 'customisation' ||
-      activeView === 'segmentation'
+      activeView === 'segmentation' ||
+      activeView === 'quotation'
     ) {
       window.scrollTo({ top: 0, behavior: 'auto' });
       document.getElementById('main-content')?.focus({ preventScroll: true });
@@ -179,6 +190,38 @@ export function App() {
     setActiveView('segmentation');
   };
 
+  const handleGenerateQuotationFromPhase10 = () => {
+    if (
+      !assessment.isConfirmed ||
+      !analysis.isProfileConfirmed ||
+      !analysis.profile ||
+      !recommendations.result
+    ) {
+      setActiveView(assessment.isConfirmed ? 'analysis' : 'assessment');
+      return;
+    }
+    if (!quotation.latestVersion) {
+      quotation.generateQuotation('phase10_customised');
+    }
+    setActiveView('quotation');
+  };
+
+  const handleGenerateQuotationFromPhase11 = () => {
+    if (
+      !assessment.isConfirmed ||
+      !analysis.isProfileConfirmed ||
+      !analysis.profile ||
+      !recommendations.result
+    ) {
+      setActiveView(assessment.isConfirmed ? 'analysis' : 'assessment');
+      return;
+    }
+    if (!quotation.latestVersion) {
+      quotation.generateQuotation('phase11_segmented');
+    }
+    setActiveView('quotation');
+  };
+
   const handleEditAssessmentFromAnalysis = () => {
     assessment.reopenForEditing();
     setActiveView('assessment');
@@ -209,11 +252,23 @@ export function App() {
         onStartCurating={handleStartCurating}
         onNavigateWelcome={handleNavigateWelcome}
       >
-        {activeView === 'segmentation' &&
+        {activeView === 'quotation' &&
         assessment.isConfirmed &&
         analysis.isProfileConfirmed &&
         analysis.profile &&
         recommendations.result ? (
+          <QuotationPage
+            appName={config.appName}
+            quotation={quotation}
+            onBackToSegmentation={handleOpenSegmentation}
+            onBackToCustomisation={handleOpenCustomisation}
+            onBackToComparison={handleOpenComparison}
+          />
+        ) : activeView === 'segmentation' &&
+          assessment.isConfirmed &&
+          analysis.isProfileConfirmed &&
+          analysis.profile &&
+          recommendations.result ? (
           <SegmentationPage
             appName={config.appName}
             assessmentData={assessment.data}
@@ -222,6 +277,7 @@ export function App() {
             onBackToCustomisation={handleOpenCustomisation}
             onBackToComparison={handleOpenComparison}
             onBackToAnalysis={handleOpenAnalysis}
+            onGenerateQuotation={handleGenerateQuotationFromPhase11}
           />
         ) : activeView === 'customisation' &&
           assessment.isConfirmed &&
@@ -237,6 +293,7 @@ export function App() {
             onBackToRecommendations={handleOpenRecommendations}
             onBackToAnalysis={handleOpenAnalysis}
             onOpenSegmentation={handleOpenSegmentation}
+            onGenerateQuotation={handleGenerateQuotationFromPhase10}
           />
         ) : activeView === 'comparison' &&
           assessment.isConfirmed &&

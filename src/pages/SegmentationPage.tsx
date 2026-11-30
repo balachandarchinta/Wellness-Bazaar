@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Card } from '../components/Card';
 import { CatalogueContextBanner } from '../components/catalogue/CatalogueContextBanner';
 import { ServiceDetailModal } from '../components/catalogue/ServiceDetailModal';
-import { ArrowLeftIcon, CheckIcon, ResetIcon } from '../components/Icons';
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, ResetIcon } from '../components/Icons';
 import { ConsolidatedCostPanel } from '../components/segmentation/ConsolidatedCostPanel';
 import { CorporateWideServicesPanel } from '../components/segmentation/CorporateWideServicesPanel';
 import { SegmentManagerPanel } from '../components/segmentation/SegmentManagerPanel';
@@ -26,6 +26,7 @@ interface SegmentationPageProps {
   readonly onBackToCustomisation: () => void;
   readonly onBackToComparison: () => void;
   readonly onBackToAnalysis: () => void;
+  readonly onGenerateQuotation?: () => void;
 }
 
 const PHASE11_JOURNEY_STEPS = [
@@ -60,6 +61,7 @@ export function SegmentationPage({
   onBackToCustomisation,
   onBackToComparison,
   onBackToAnalysis,
+  onGenerateQuotation,
 }: SegmentationPageProps) {
   const [activeTab, setActiveTab] = useState<SegmentationWorkspaceTab>('segments');
 
@@ -341,20 +343,31 @@ export function SegmentationPage({
             </div>
           </div>
 
-          {/* Phase 12 Placeholder */}
-          <Card as="section" className="border-slate-200 bg-slate-50 p-6">
+          {/* Phase 12 Quotation Handoff Card */}
+          <Card as="section" className="border-emerald-200 bg-emerald-50/40 p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold text-slate-950">
                 Next Stage: Indicative Quotation &amp; Proposal Summary
               </h2>
-              <StatusBadge label="Coming in Phase 12" tone="slate" />
+              <StatusBadge label="Step 11 · Ready" tone="emerald" />
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-slate-700">
-              In Phase 12, you will be able to generate a structured indicative quotation
-              summary from your corporate or segmented programme configuration. No formal
-              commercial quotation, PDF proposal, or vendor booking is generated in Phase
-              11.
-            </p>
+            <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <p className="max-w-2xl text-sm leading-relaxed text-slate-700">
+                Transform this workforce-segmented and tiered offering into a clean,
+                shareable 3-page corporate wellness quotation with package inclusions,
+                consolidated investment summary, assumptions, and print-to-PDF export.
+              </p>
+              {onGenerateQuotation && (
+                <button
+                  type="button"
+                  onClick={onGenerateQuotation}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-900"
+                >
+                  <span>Generate Indicative Quotation</span>
+                  <ArrowRightIcon className="h-4 w-4" />
+                </button>
+              )}
+            </div>
           </Card>
         </>
       )}

@@ -38,3 +38,35 @@
     }
   }
 }
+
+/* Phase 12 Print-to-PDF layout: strictly prints the 3-page quotation document only */
+@page {
+  size: A4 portrait;
+  margin: 8mm 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .quotation-page {
+    break-after: page;
+    page-break-after: always;
+    box-shadow: none !important;
+  }
+
+  .quotation-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .quotation-document tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
